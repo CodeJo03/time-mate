@@ -140,6 +140,23 @@ def get_my_schedule():
     subject_names = [item.get('name') for item in schedule_list]
     return Response(json.dumps({'subjects': subject_names}, ensure_ascii=False), status=200, mimetype='application/json')
 
+@app.route('/api/reviews', methods=['GET'])
+def get_reviews():
+    try:
+        review_list = []
+        for item in reviews.find():
+            review_list.append({
+                'id': str(item.get('_id')),
+                'course': item.get('course'),
+                'rating': item.get('rating'),
+                'content': item.get('content'),
+                'author': item.get('userId', '익명'),  # userId가 없으면 익명
+                'createdAt': str(item.get('createdAt'))
+            })
+        return Response(json.dumps(review_list, ensure_ascii=False), status=200, mimetype='application/json')
+    except Exception as e:
+        return Response(json.dumps({'message': '리뷰 조회 오류', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
+
 # 이하 review, group 관련 API들도 같은 방식으로 Response로 변환
 # ObjectId는 str() 변환 후 응답
 

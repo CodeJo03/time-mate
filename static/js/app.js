@@ -427,24 +427,38 @@ function showClassDetails(classItem) {
 }
 
 // 강의평가 관련 함수들
-function renderReviews() {
+async function renderReviews() {
   const container = document.getElementById("reviews-container")
   if (!container) return
 
-  container.innerHTML = sampleReviews
-    .map(
-      (review) => `
-        <div class="review-item">
-            <h5>${review.course}</h5>
-            <div class="rating">
-                ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}
-            </div>
-            <p>${review.content}</p>
-            <small>작성자: ${review.author}</small>
-        </div>
-    `,
-    )
-    .join("")
+  try {
+    const response = await fetch("/api/reviews")
+    const reviewList = await response.json()
+
+    if (!Array.isArray(reviewList) || reviewList.length === 0) {
+      container.innerHTML = "<p>등록된 강의평가가 없습니다.</p>"
+      return
+    }
+
+    container.innerHTML = reviewList
+      .map(
+        (review) => `
+          <div class="review-item">
+              <h5>${review.course}</h5>
+              <div class="rating">
+                  ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}
+              </div>
+              <p>${review.content}</p>
+              <small>작성자: ${review.author}</small>
+              <small>작성일: ${review.createdAt ? review.createdAt.split("T")[0] : ""}</small>
+          </div>
+      `,
+      )
+      .join("")
+  } catch (error) {
+    container.innerHTML = "<p>강의평가 데이터를 불러올 수 없습니다.</p>"
+    console.error("리뷰 불러오기 오류:", error)
+  }
 }
 
 function setupRatingStars() {
