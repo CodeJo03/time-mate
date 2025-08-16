@@ -31,44 +31,117 @@ document.addEventListener("DOMContentLoaded", () => {
   setupRatingStars()
 })
 
-// 인증 관련 함수들
-function showAuthModal() {
-  showLoginModal()
-}
-
-function closeModal() {
-  document.getElementById("auth-modal").classList.add("hidden")
-}
-
-function showLogin() {
-  document.getElementById("login-form").classList.remove("hidden")
-  document.getElementById("signup-form").classList.add("hidden")
-}
-
-function showSignup() {
-  document.getElementById("login-form").classList.add("hidden")
-  document.getElementById("signup-form").classList.remove("hidden")
-}
-
-function showLoginModal() {
-  document.getElementById("login-modal").classList.remove("hidden")
-  document.getElementById("signup-modal").classList.add("hidden")
-  document.getElementById("main-dashboard").classList.add("hidden")
-}
-
-function showSignupModal() {
-  document.getElementById("signup-modal").classList.remove("hidden")
-  document.getElementById("login-modal").classList.add("hidden")
-  document.getElementById("main-dashboard").classList.add("hidden")
+// === 모달 열고 닫기 ===
+function openLoginModal() {
+  document.getElementById('login-modal')?.classList.remove('hidden');
+  document.getElementById('signup-modal')?.classList.add('hidden');
 }
 
 function closeLoginModal() {
-  document.getElementById("login-modal").classList.add("hidden")
+  document.getElementById('login-modal')?.classList.add('hidden');
+}
+
+function openSignupModal() {
+  document.getElementById('signup-modal')?.classList.remove('hidden');
+  document.getElementById('login-modal')?.classList.add('hidden');
 }
 
 function closeSignupModal() {
-  document.getElementById("signup-modal").classList.add("hidden")
+  document.getElementById('signup-modal')?.classList.add('hidden');
 }
+
+/* ---------- 공통: 뷰/모달 전환 유틸 ---------- */
+function hideAllAuthModals() {
+  document.getElementById('login-modal')?.classList.add('hidden');
+  document.getElementById('signup-modal')?.classList.add('hidden');
+  document.getElementById('find-id-modal')?.classList.add('hidden');
+  document.getElementById('find-pw-modal')?.classList.add('hidden');
+}
+
+/* ---------- 로그인/회원가입 모달 스위치 기존 함수 유지 ---------- */
+function openLoginModal() {
+  hideAllAuthModals();
+  document.getElementById('login-modal')?.classList.remove('hidden');
+}
+function closeLoginModal() { document.getElementById('login-modal')?.classList.add('hidden'); }
+function openSignupModal() {
+  hideAllAuthModals();
+  document.getElementById('signup-modal')?.classList.remove('hidden');
+}
+function closeSignupModal() { document.getElementById('signup-modal')?.classList.add('hidden'); }
+
+function switchToSignupModal(e) { e?.preventDefault?.(); openSignupModal(); }
+function switchToLoginModal(e)  { e?.preventDefault?.(); openLoginModal(); }
+
+/* ---------- [추가] 아이디 찾기 / 비밀번호 찾기 모달 ---------- */
+function openFindIdModal() {
+  hideAllAuthModals();
+  document.getElementById('find-id-modal')?.classList.remove('hidden');
+}
+function closeFindIdModal() { document.getElementById('find-id-modal')?.classList.add('hidden'); }
+
+function openFindPwModal() {
+  hideAllAuthModals();
+  document.getElementById('find-pw-modal')?.classList.remove('hidden');
+}
+function closeFindPwModal() { document.getElementById('find-pw-modal')?.classList.add('hidden'); }
+
+/* 스위치 링크 핸들러 */
+function switchToFindIdModal(e) { e?.preventDefault?.(); openFindIdModal(); }
+function switchToFindPwModal(e) { e?.preventDefault?.(); openFindPwModal(); }
+
+/* ---------- [추가] 아이디/비번 찾기 폼 핸들러 (샘플) ---------- */
+async function handleFindId(event) {
+  event.preventDefault();
+  const inputs = event.target.querySelectorAll('input');
+  const name = inputs[0]?.value?.trim();
+  const studentId = inputs[1]?.value?.trim();
+
+  // TODO: /api/find-id 같은 엔드포인트가 준비되면 실제로 호출
+  // 지금은 데모로 alert만
+  alert(`아이디(이메일) 찾기 요청\n이름: ${name}\n학번: ${studentId}\n\n※ 백엔드 API 연결 후 실제 결과를 표시하세요.`);
+}
+
+async function handleFindPw(event) {
+  event.preventDefault();
+  const email = event.target.querySelector('input[type="email"]')?.value?.trim();
+
+  // TODO: /api/reset-password 같은 엔드포인트가 준비되면 실제로 호출
+  alert(`임시 비밀번호 발송 요청\n이메일: ${email}\n\n※ 백엔드 API 연결 후 실제 발송/결과를 처리하세요.`);
+}
+
+/* ---------- [추가] 헤더 로고 클릭 시 홈으로 ---------- */
+function goHome() {
+  // 어떤 화면에서든 메인 대시보드 + 'dashboard' 뷰로
+  document.getElementById('main-dashboard')?.classList.remove('hidden');
+  hideAllAuthModals();
+  showView('dashboard');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// === 링크 전환 핸들러 ===
+function switchToSignupModal(e) {
+  e?.preventDefault?.();
+  openSignupModal();
+}
+function switchToLoginModal(e) {
+  e?.preventDefault?.();
+  openLoginModal();
+}
+
+// === 첫 진입: 토큰 없으면 로그인 모달만 노출 ===
+const TOKEN_KEY = 'tm_token';
+
+window.addEventListener('DOMContentLoaded', () => {
+  const hasToken = !!localStorage.getItem(TOKEN_KEY);
+  if (hasToken) {
+    // 이미 로그인한 상태면 대시보드 보이기 (프로젝트의 기존 함수 사용)
+    // 예: showDashboard();
+    document.getElementById('main-dashboard')?.classList.remove('hidden');
+  } else {
+    openLoginModal(); // 로그인 모달만 처음에 띄움
+  }
+});
 
 async function handleLogin(event) {
   event.preventDefault()

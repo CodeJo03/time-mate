@@ -15,55 +15,128 @@
                 <button class="close-btn" onclick="closeLoginModal()">&times;</button>
                 <div class="auth-container">
                     <div class="logo">
-                        <div class="logo-circle">
-                            <span>TimeMate</span>
-                        </div>
+                        <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimeMate 로고" />
                     </div>
-                    <div class="auth-form">
+                    
+                    <div id ="login-form" class="auth-form">
                         <h2>로그인</h2>
                         <form onsubmit="handleLogin(event)">
-                            <input type="email" name="email" placeholder="이메일" required>
-                            <input type="password" name="password" placeholder="비밀번호" required>
+                            <input type="email" name="email" placeholder="이메일" required />
+                             <input type="password" name="password" placeholder="비밀번호" required />
                             <button type="submit">로그인</button>
                         </form>
-                        <p>계정이 없으신가요? <a href="#" onclick="showSignupModal()">회원가입</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- 회원가입 모달 -->
-        <div id="signup-modal" class="modal hidden">
-            <div class="modal-overlay" onclick="closeSignupModal()"></div>
-            <div class="modal-content">
-                <button class="close-btn" onclick="closeSignupModal()">&times;</button>
-                <div class="auth-container">
-                    <div class="logo">
-                        <div class="logo-circle">
-                            <span>TimeMate</span>
+                        <div class="auth-links">
+                            <a herf="#" class="link-blue small" onclick="switchToFindIdModal(event)">아이디 찾기</a>
+                            <a href="#" class="link-blue-small" onclick="switchToFindPwModal(event)">비밀번호 찾기</a>
                         </div>
-                    </div>
-                    <div class="auth-form">
-                        <h2>회원가입</h2>
-                        <form onsubmit="handleSignup(event)">
-                            <input type="email" name="email" placeholder="이메일" required>
-                            <input type="password" name="password" placeholder="비밀번호" required>
-                            <input type="text" name="name" placeholder="이름" required>
-                            <input type="text" name="student_id" placeholder="학번" required>
-                            <input type="text" name="school" placeholder="학교" required>
-                            <input type="text" name="origin_answer" placeholder="개인질문" required>
-                            <button type="submit">가입하기</button>
-                        </form>
-                        <p>이미 계정이 있으신가요? <a href="#" onclick="showLoginModal()">로그인</a></p>
-                    </div>
+                    <p>
+                        계정이 없으신가요?
+                        <a href="#" onclick="switchToSignupModal(event)">회원가입</a>
+                    </p>
                 </div>
             </div>
         </div>
-        
+    </div>
+
+    <!-- 회원가입 모달-->
+     <div id="signup-modal" class="modal hidden">
+        <div class="modal-overlay" onclick="closeSignupModal()"></div>
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeSignupModal()">&times;</button>
+            <div class="auth-container">
+                <div class="logo">
+                    <div class="logo-circle"><span>TimeMate</span></div>
+                </div>
+
+                <div id="signup-form" class="auth-form">
+                    <h2>회원가입</h2>
+                    <form onsubmit="handleSignup(event)">
+                        <input type="email" placeholder="이메일" required />
+                        <input type="id" placeholder="아이디" required />
+                        <input type="password" placeholder="비밀번호" required />
+                        <input type="text" placeholder="이름" required />
+                        <input type="text" placeholder="학교" required />
+                        <input type="text" placeholder="개인질문" required />
+                        <button type="submit">가입하기</button>
+                    </form>
+                    <p>
+                        이미 계정이 있으신가요?
+                        <a href="#" onclick="switchToLoginModal(event)">로그인</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+     </div>
+
+    <!-- 아이디 찾기 모달 -->
+    <div id="find-id-modal" class="modal hidden">
+        <div class="modal-overlay" onclick="closeFindIdModal()"></div>
+        <div class="modal-content">
+            <button class="close-btn" onclick="closerFindIdModal()">&times;</button>
+            <div class="auth-container">
+                <div class="logo">
+                    <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimaMate 로고" />
+                </div>
+
+                <div class="auth-form">
+                    <h2>아이디 찾기</h2>
+                    <form onsubmit="handleFindId(event)">
+                        <input type="text" placeholder="이름" required />
+                        <input type="text" placeholder="학번"required />
+                        <button type="submit">아이디 찾기</button>
+                    </form>
+
+                    <p class="small help-row">
+                        비밀번호를 잊으셨나요?
+                        <a href="#" class="link-blue" onclick="switchToFindPwModal(event)">비밀번호 찾기</a>
+                    </p>
+                    <p class="small back-row">
+                        <a href="#" onclick="switchToLoginModal(event)">로그인</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="find-pw-modal" class="modal hidden">
+        <div class="modal-overlay" onclick="closeFindPwModal()"></div>
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeFindPwModal()">&times;</button>
+            <div class="auth-container">
+                <div class="logo">
+                    <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimaMate 로고" />
+                </div>
+
+                <div class="auth-form">
+                    <h2>비밀번호 찾기</h2>
+                    <form onsubmit="handleFindPw(event)">
+                        <input type="email" placeholder="이메일" required />
+                        <button type="submit">임시 비밀번호 발송</button>
+                    </form>
+                    <p class="small help-row">
+                        아이디가 기억나지 않나요?
+                        <a href="#" class="link-blue" onclick="switchToFindIdModal(event)">아이디 찾기</a>
+                    </p>
+                    <p class="small back-row">
+                        <a href="#" onclick="switchToLoginModal(event)">로그인</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
         <!-- 메인 대시보드 -->
         <div id="main-dashboard" class="hidden">
             <header class="header">
-                <div class="logo"><button onclick = "showView('dashboard')" class="nav-btn active">TimeMate</button></div> <!-- 메인 로고 클릭을 통한 메인 화면-->
+                <div class="logo"> <!-- 메인 로고 클릭을 통한 메인 화면-->
+                    <img
+                        src="/static/img/timemate-logo.svg"
+                        alt="TimeMate 로고"
+                        class="header-logo"
+                        onclick="goHome()"
+                    />
+                </div>
                 <nav class="nav">
                     <button onclick="showView('individual')" class="nav-btn">개인 시간표</button>
                     <button onclick="showView('group')" class="nav-btn">그룹 스터디</button>
