@@ -13,12 +13,12 @@ def setup_database():
     
     # users 컬렉션
     users = db.users
-    users.create_index("student_id", unique=False)
-    users.create_index("password", unique=True)
-    users.create_index("name", unique=True)
+    users.create_index("student_id", unique=True)
+    users.create_index("password", unique=False)
+    users.create_index("name", unique=False)
     users.create_index("email", unique=True)
-    users.create_index("school", unique=True)
-    users.create_index("origin_answer", unique=True)
+    users.create_index("school", unique=False)
+    users.create_index("origin_answer", unique=False)
     
     # schedules 컬렉션
     schedules = db.schedules
