@@ -149,13 +149,64 @@ def get_reviews():
                 'id': str(item.get('_id')),
                 'course': item.get('course'),
                 'rating': item.get('rating'),
-                'content': item.get('content'),
-                'author': item.get('userId', '익명'),  # userId가 없으면 익명
+                'comments': item.get('comments', []),
                 'createdAt': str(item.get('createdAt'))
             })
         return Response(json.dumps(review_list, ensure_ascii=False), status=200, mimetype='application/json')
     except Exception as e:
         return Response(json.dumps({'message': '리뷰 조회 오류', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
+
+@app.route('/api/reviews', methods=['POST'])
+def submit_review():
+    try:
+        data = request.get_json()
+        course = data.get('course')
+        rating = int(data.get('rating'))
+        content = data.get('content')
+        user_id = session.get('user_id', '익명')
+        now = datetime.datetime.utcnow()
+
+        if not course or not rating or not content:
+            return Response(json.dumps({'message': '모든 항목을 입력해주세요.'}, ensure_ascii=False), status=400, mimetype='application/json')
+
+        # 해당 과목의 리뷰가 있는지 확인
+        review = reviews.find_one({'course': course})
+
+        if not review:
+            # 없으면 새 리뷰 생성
+            new_review = {
+                'course': course,
+                'rating': rating,
+                'comments': [  # 여러 코멘트 저장
+                    {
+                        'content': content,
+                        'author': user_id,
+                        'createdAt': now.isoformat()
+                    }
+                ],
+                'createdAt': now.isoformat()
+            }
+            reviews.insert_one(new_review)
+        else:
+            # 있으면 코멘트 추가, rating 평균 갱신
+            comments = review.get('comments', [])
+            comments.append({
+                'content': content,
+                'author': user_id,
+                'createdAt': now.isoformat()
+            })
+            # rating 평균 계산
+            prev_rating = review.get('rating', rating)
+            avg_rating = int(round((prev_rating + rating) / 2))
+            reviews.update_one(
+                {'_id': review['_id']},
+                {'$set': {'rating': avg_rating, 'comments': comments}}
+            )
+
+        return Response(json.dumps({'message': '강의평가가 등록되었습니다.'}, ensure_ascii=False), status=201, mimetype='application/json')
+    except Exception as e:
+        print("리뷰 등록 에러:", e)
+        return Response(json.dumps({'message': '서버 오류가 발생했습니다.', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
 
 # 이하 review, group 관련 API들도 같은 방식으로 Response로 변환
 # ObjectId는 str() 변환 후 응답

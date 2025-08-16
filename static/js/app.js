@@ -264,10 +264,10 @@ function showView(viewName) {
       break
     case "review":
       renderReviews()
+      populateCourseSelect(); // 추가: 강의평가 뷰일 때 과목 목록 채우기
       break
   }
 
-  // 개인 시간표 뷰가 활성화될 때 호출되는 부분에 아래 코드 추가
   if (viewName === "individual") {
     renderMyScheduleList();
   }
@@ -448,9 +448,13 @@ async function renderReviews() {
               <div class="rating">
                   ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}
               </div>
-              <p>${review.content}</p>
-              <small>작성자: ${review.author}</small>
-              <small>작성일: ${review.createdAt ? review.createdAt.split("T")[0] : ""}</small>
+              <div class="comments">
+                ${review.comments.map(c => `
+                  <p>${c.content}</p>
+                  <small>작성자: ${c.author}</small>
+                  <small>작성일: ${c.createdAt ? c.createdAt.split("T")[0] : ""}</small>
+                `).join("")}
+              </div>
           </div>
       `,
       )
@@ -632,12 +636,35 @@ function showView(viewName) {
       break
     case "review":
       renderReviews()
+      populateCourseSelect(); // 추가: 강의평가 뷰일 때 과목 목록 채우기
       break
   }
 
-  // 개인 시간표 뷰가 활성화될 때 호출되는 부분에 아래 코드 추가
   if (viewName === "individual") {
     renderMyScheduleList();
   }
 
+}
+
+// 과목 선택 셀렉트 박스 채우기
+async function populateCourseSelect() {
+  try {
+    const response = await fetch("/api/schedules");
+    const schedules = await response.json();
+    const select = document.getElementById("review-course-select");
+    if (!select) return;
+
+    // 기존 옵션 초기화
+    select.innerHTML = '<option value="">과목 선택</option>';
+
+    // schedules에서 과목 이름으로 옵션 추가
+    schedules.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.name;
+      option.textContent = item.name;
+      select.appendChild(option);
+    });
+  } catch (error) {
+    console.error("과목 목록 불러오기 오류:", error);
+  }
 }
