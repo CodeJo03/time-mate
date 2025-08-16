@@ -3,249 +3,295 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TimeMate</title>
+    <title>TimeMate - 시간 관리 플래너</title>
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <div id="app">
-        <!-- 로그인 모달 -->
-        <div id="login-modal" class="modal hidden">
-            <div class="modal-overlay" onclick="closeLoginModal()"></div>
-            <div class="modal-content">
-                <button class="close-btn" onclick="closeLoginModal()">&times;</button>
-                <div class="auth-container">
-                    <div class="logo">
-                        <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimeMate 로고" />
-                    </div>
-                    
-                    <div id ="login-form" class="auth-form">
-                        <h2>로그인</h2>
-                        <form onsubmit="handleLogin(event)">
-                            <input type="email" name="email" placeholder="이메일" required />
-                             <input type="password" name="password" placeholder="비밀번호" required />
-                            <button type="submit">로그인</button>
-                        </form>
+    <!-- 메인 대시보드 -->
+    <div id="dashboard-view" class="hidden">
+        <header class="header">
+            <div class="logo">
+                <img
+                    src="/static/img/timemate-logo.svg"
+                    alt="TimeMate 로고"
+                    width="100px"
+                    height="100px"
+                    class="header-logo"
+                    onclick="goHome()"
+                />
+            </div>
+            <nav class="nav">
+                <button onclick="showView('individual')" class="nav-btn">개인 시간표</button>
+                <button onclick="showView('group')" class="nav-btn">그룹 스터디</button>
+                <button onclick="showView('review')" class="nav-btn">강의평가</button>
+                <button onclick="showView('~~~')" class="nav-btn">주변 스터디 장소</button>
+            </nav>
 
-                        <div class="auth-links">
-                            <a herf="#" class="link-blue small" onclick="switchToFindIdModal(event)">아이디 찾기</a>
+             
+            <div class="profile">
+                <div class="profile-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32">
+                        <circle cx="16" cy="16" r="14" fill="#333"/>
+                        <circle cx="16" cy="12" r="5" fill="#fff"/>
+                        <path d="M6 26c0-5.5 4.5-10 10-10s10 4.5 10 10" fill="#fff"/>
+                    </svg>
+                </div>
+            </div>
+            <button onclick="logout()" class="logout-btn">로그아웃</button>
+        </header>
+        <div id="app">
+            <!-- 로그인 모달 -->
+            <div id="login-modal" class="modal hidden">
+                <div class="modal-overlay" onclick="closeLoginModal()"></div>
+                <div class="modal-content">
+                    <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+                    <div class="auth-container">
+                        <div class="logo">
+                            <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimeMate 로고" />
+                        </div>
+                        <div id="login-form" class="auth-form">
+                            <h2>로그인</h2>
+                            <form onsubmit="handleLogin(event)">
+                                <input type="email" name="email" placeholder="이메일" required>
+                                <input type="password" name="password" placeholder="비밀번호" required>
+                                <button type="submit">로그인</button>
+                            </form>
+
+                            <div class="auth-links">
+                            <a href="#" class="link-blue-small" onclick="switchToFindIdModal(event)">아이디 찾기</a>
                             <a href="#" class="link-blue-small" onclick="switchToFindPwModal(event)">비밀번호 찾기</a>
                         </div>
-                    <p>
-                        계정이 없으신가요?
-                        <a href="#" onclick="switchToSignupModal(event)">회원가입</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 회원가입 모달-->
-     <div id="signup-modal" class="modal hidden">
-        <div class="modal-overlay" onclick="closeSignupModal()"></div>
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeSignupModal()">&times;</button>
-            <div class="auth-container">
-                <div class="logo">
-                    <div class="logo-circle"><span>TimeMate</span></div>
-                </div>
-
-                <div id="signup-form" class="auth-form">
-                    <h2>회원가입</h2>
-                    <form onsubmit="handleSignup(event)">
-                        <input type="email" placeholder="이메일" required />
-                        <input type="id" placeholder="아이디" required />
-                        <input type="password" placeholder="비밀번호" required />
-                        <input type="text" placeholder="이름" required />
-                        <input type="text" placeholder="학교" required />
-                        <input type="text" placeholder="개인질문" required />
-                        <button type="submit">가입하기</button>
-                    </form>
-                    <p>
-                        이미 계정이 있으신가요?
-                        <a href="#" onclick="switchToLoginModal(event)">로그인</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-     </div>
-
-    <!-- 아이디 찾기 모달 -->
-    <div id="find-id-modal" class="modal hidden">
-        <div class="modal-overlay" onclick="closeFindIdModal()"></div>
-        <div class="modal-content">
-            <button class="close-btn" onclick="closerFindIdModal()">&times;</button>
-            <div class="auth-container">
-                <div class="logo">
-                    <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimaMate 로고" />
-                </div>
-
-                <div class="auth-form">
-                    <h2>아이디 찾기</h2>
-                    <form onsubmit="handleFindId(event)">
-                        <input type="text" placeholder="이름" required />
-                        <input type="text" placeholder="학번"required />
-                        <button type="submit">아이디 찾기</button>
-                    </form>
-
-                    <p class="small help-row">
-                        비밀번호를 잊으셨나요?
-                        <a href="#" class="link-blue" onclick="switchToFindPwModal(event)">비밀번호 찾기</a>
-                    </p>
-                    <p class="small back-row">
-                        <a href="#" onclick="switchToLoginModal(event)">로그인</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="find-pw-modal" class="modal hidden">
-        <div class="modal-overlay" onclick="closeFindPwModal()"></div>
-        <div class="modal-content">
-            <button class="close-btn" onclick="closeFindPwModal()">&times;</button>
-            <div class="auth-container">
-                <div class="logo">
-                    <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimaMate 로고" />
-                </div>
-
-                <div class="auth-form">
-                    <h2>비밀번호 찾기</h2>
-                    <form onsubmit="handleFindPw(event)">
-                        <input type="email" placeholder="이메일" required />
-                        <button type="submit">임시 비밀번호 발송</button>
-                    </form>
-                    <p class="small help-row">
-                        아이디가 기억나지 않나요?
-                        <a href="#" class="link-blue" onclick="switchToFindIdModal(event)">아이디 찾기</a>
-                    </p>
-                    <p class="small back-row">
-                        <a href="#" onclick="switchToLoginModal(event)">로그인</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-        <!-- 메인 대시보드 -->
-        <div id="main-dashboard" class="hidden">
-            <header class="header">
-                <div class="logo"> <!-- 메인 로고 클릭을 통한 메인 화면-->
-                    <img
-                        src="/static/img/timemate-logo.svg"
-                        alt="TimeMate 로고"
-                        class="header-logo"
-                        onclick="goHome()"
-                    />
-                </div>
-                <nav class="nav">
-                    <button onclick="showView('individual')" class="nav-btn">개인 시간표</button>
-                    <button onclick="showView('group')" class="nav-btn">그룹 스터디</button>
-                    <button onclick="showView('review')" class="nav-btn">강의평가</button>
-                    <button onclick="showView('~~~')" class="nav-btn">주변 스터디 장소</button> <!--구현해야 함-->
-                </nav>
-                <button onclick="logout()" class="logout-btn">로그아웃</button>
-            </header>
-
-            <main class="main-content">
-                <!-- 대시보드 뷰 -->
-                <div id="dashboard-view" class="view">
-                    <div class="dashboard-layout">
-                        <div class="schedule-section">
-                            <h3>이번 주 시간표</h3>
-                            <div class="schedule-grid" id="schedule-grid">
-                                <!-- 시간표 그리드가 JavaScript로 생성됩니다 -->
-                            </div>
-                        </div>
-                        <div class="info-panel">
-                            <div class="countdown-card">
-                                <h4>수강신청까지</h4>
-                                <div class="countdown">D-91</div>
-                            </div>
-                            <div class="today-classes">
-                                <h4>오늘의 수업</h4>
-                                <div class="class-list" id="today-classes">
-                                    <!-- 오늘 수업 목록 -->
-                                </div>
-                            </div>
+                            <p>계정이 없으신가요? <a href="#" onclick="showSignupModal()">회원가입</a></p>
                         </div>
                     </div>
                 </div>
-
-                <!-- 개인 시간표 뷰 -->
-                <ul id="my-schedule-list"></ul>
-                <div id="individual-view" class="view hidden">
-                    <div class="individual-layout">
-                        <div class="schedule-section">
-                            <h3>개인 시간표</h3>
-                            <div class="schedule-grid detailed" id="individual-schedule">
-                                <!-- 상세 시간표 -->
+            </div>
+            <!-- 회원가입 모달 -->
+            <div id="signup-modal" class="modal hidden">
+                <div class="modal-overlay" onclick="closeSignupModal()"></div>
+                <div class="modal-content">
+                    <button class="close-btn" onclick="closeSignupModal()">&times;</button>
+                    <div class="auth-container">
+                        <div class="logo">
+                            <div class="logo-circle">
+                                <span>TimeMate</span>
                             </div>
                         </div>
-                        <div class="course-info">
-                            <h4>강의 정보</h4>
-                            <div id="course-details">
-                                <p>과목을 클릭하여 정보를 확인하세요.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 그룹 스터디 뷰 -->
-                <div id="group-view" class="view hidden">
-                    <div class="group-layout">
-                        <div class="schedule-section">
-                            <h3>그룹 시간표</h3>
-                            <div class="schedule-grid group" id="group-schedule">
-                                <!-- 그룹 시간표 -->
-                            </div>
-                        </div>
-                        <div class="group-panel">
-                            <h4>그룹 관리</h4>
-                            <div class="group-list" id="group-list">
-                                <!-- 그룹 목록 -->
-                            </div>
-                            <button onclick="addGroup()" class="add-group-btn">그룹 추가</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 강의평가 뷰 -->
-                <div id="review-view" class="view hidden">
-                    <div class="review-layout">
-                        <div class="review-list">
-                            <h3>강의평가</h3>
-                            <div id="reviews-container">
-                                <!-- 강의평가 목록 -->
-                            </div>
-                        </div>
-                        <div class="review-form">
-                            <h4>강의평가 작성</h4>
-                            <form onsubmit="submitReview(event)">
-                                <select id="review-course-select" required>
-                                    <option value="">과목 선택</option>
-                                </select>
-                                <div class="rating">
-                                    <span>평점:</span>
-                                    <div class="stars" id="rating-stars">
-                                        <span class="star" data-rating="1">★</span>
-                                        <span class="star" data-rating="2">★</span>
-                                        <span class="star" data-rating="3">★</span>
-                                        <span class="star" data-rating="4">★</span>
-                                        <span class="star" data-rating="5">★</span>
-                                    </div>
-                                </div>
-                                <textarea placeholder="강의평가를 작성해주세요..." required></textarea>
-                                <button type="submit">평가 제출</button>
+                        <div class="auth-form">
+                            <h2>회원가입</h2>
+                            <form onsubmit="handleSignup(event)">
+                                <input type="email" name="email" placeholder="이메일" required>
+                                <input type="text" name="user_id" placeholder="아이디" required>
+                                <input type="password" name="password" placeholder="비밀번호" required>
+                                <input type="text" name="name" placeholder="이름" required>
+                                <input type="text" name="school" placeholder="학교" required>
+                                <input type="text" name="origin_answer" placeholder="개인질문" required>
+                                <button type="submit">가입하기</button>
                             </form>
+                            <p>이미 계정이 있으신가요? <a href="#" onclick="showLoginModal()">로그인</a></p>
                         </div>
                     </div>
                 </div>
+            </div>
+            <!-- 아이디 찾기 모달 -->
+            <div id="find-id-modal" class="modal hidden">
+                <div class="modal-overlay" onclick="closeFindIdModal()"></div>
+                <div class="modal-content">
+                    <button class="close-btn" onclick="closerFindIdModal()">&times;</button>
+                    <div class="auth-container">
+                        <div class="logo">
+                            <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimaMate 로고" />
+                        </div>
+                        <div class="auth-form">
+                            <h2>아이디 찾기</h2>
+                            <form onsubmit="handleFindId(event)">
+                                <input type="text" placeholder="이름" required />
+                                <input type="text" placeholder="학번" required />
+                                <button type="submit">아이디 찾기</button>
+                            </form>
+                            <p class="small help-row">
+                                비밀번호를 잊으셨나요?
+                                <a href="#" class="link-blue" onclick="switchToFindPwModal(event)">비밀번호 찾기</a>
+                            </p>
+                            <p class="small back-row">
+                                <a href="#" onclick="switchToLoginModal(event)">로그인</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 비밀번호 찾기 모달 -->
+            <div id="find-pw-modal" class="modal hidden">
+                <div class="modal-overlay" onclick="closeFindPwModal()"></div>
+                <div class="modal-content">
+                    <button class="close-btn" onclick="closeFindPwModal()">&times;</button>
+                    <div class="auth-container">
+                        <div class="logo">
+                            <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimaMate 로고" />
+                        </div>
+                        <div class="auth-form">
+                            <h2>비밀번호 찾기</h2>
+                            <form onsubmit="handleFindPw(event)">
+                                <input type="email" placeholder="이메일" required />
+                                <button type="submit">임시 비밀번호 발송</button>
+                            </form>
+                            <p class="small help-row">
+                                아이디가 기억나지 않나요?
+                                <a href="#" class="link-blue" onclick="switchToFindIdModal(event)">아이디 찾기</a>
+                            </p>
+                            <p class="small back-row">
+                                <a href="#" onclick="switchToLoginModal(event)">로그인</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <main class="main">
+                <aside class="sidebar-left">
+                    <div class="card dday-card">
+                        <div class="dday-label">수능</div>
+                        <div class="dday-count">D - 91</div>
+                    </div>
+                    <div class="card motivation-card">
+                        <p>오늘 걷지 않으면 내일 뛰어야 한다</p>
+                    </div>
+                    <div class="card menu-card">
+                        <div class="menu-header">
+                            <button class="menu-nav-btn" id="prevDay">&lt;</button>
+                            <div class="menu-title">
+                                <div class="menu-date">오늘의 급식</div>
+                                <div class="menu-date-sub">2025.08.15</div>
+                            </div>
+                            <button class="menu-nav-btn" id="nextDay">&gt;</button>
+                        </div>
+                        <div class="menu-items">
+                            <div class="menu-item">현미밥</div>
+                            <div class="menu-item">닭강정</div>
+                            <div class="menu-item">마카로니 샐러드</div>
+                            <div class="menu-item">순두부찌개</div>
+                            <div class="menu-item">배추김치</div>
+                            <div class="menu-item">제철 컵과일</div>
+                        </div>
+                    </div>
+                </aside>
+                <section class="calendar-section">
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <button class="calendar-nav-btn" id="prevMonth">&lt;</button>
+                            <h2 class="calendar-title">August 2025</h2>
+                            <button class="calendar-nav-btn" id="nextMonth">&gt;</button>
+                            <button class="today-btn">Today</button>
+                        </div>
+                        <div class="calendar">
+                            <div class="calendar-weekdays">
+                                <div class="weekday">Sun</div>
+                                <div class="weekday">Mon</div>
+                                <div class="weekday">Tue</div>
+                                <div class="weekday">Wed</div>
+                                <div class="weekday">Thu</div>
+                                <div class="weekday">Fri</div>
+                                <div class="weekday">Sat</div>
+                            </div>
+                            <div class="calendar-days" id="calendarDays">
+                                <!-- 달력 날짜 -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <aside class="sidebar-right">
+                    <div class="card friends-card">
+                        <div class="friends-header">
+                            <span>친구</span>
+                            <span class="friends-count">2</span>
+                        </div>
+                        <div class="friends-list">
+                            <div class="friend-item">
+                                <div class="friend-name">강윤서</div>
+                                <div class="friend-status">• 수업 중</div>
+                            </div>
+                            <div class="friend-item">
+                                <div class="friend-name">임수정</div>
+                                <div class="friend-status">• 수업 종료</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card today-classes-card">
+                        <h3>오늘의 수업</h3>
+                        <div id="today-classes">
+                        </div>      
+                </aside>
             </main>
+            <!-- 개인 시간표 뷰 -->
+            <ul id="my-schedule-list"></ul>
+            <div id="individual-view" class="view hidden">
+                <div class="individual-layout">
+                    <div class="schedule-section">
+                        <h3>개인 시간표</h3>
+                        <div class="schedule-grid detailed" id="individual-schedule">
+                            <div class="schedule-grid detailed" id="schedule-grid">
+                                </div>
+                        </div>
+                    </div>
+                    <div class="course-info">
+                        <h4>강의 정보</h4>
+                        <div id="course-details">
+                            <p>과목을 클릭하여 정보를 확인하세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 그룹 스터디 뷰 -->
+            <div id="group-view" class="view hidden">
+                <div class="group-layout">
+                    <div class="schedule-section">
+                        <h3>그룹 시간표</h3>
+                        <div class="schedule-grid group" id="group-schedule">
+                            <!-- 그룹 시간표 -->
+                        </div>
+                    </div>
+                    <div class="group-panel">
+                        <h4>그룹 관리</h4>
+                        <div class="group-list" id="group-list">
+                            <!-- 그룹 목록 -->
+                        </div>
+                        <button onclick="addGroup()" class="add-group-btn">그룹 추가</button>
+                    </div>
+                </div>
+            </div>
+            <!-- 강의평가 뷰 -->
+            <div id="review-view" class="view hidden">
+                <div class="review-layout">
+                    <div class="review-list">
+                        <h3>강의평가</h3>
+                        <div id="reviews-container">
+                            <!-- 강의평가 목록 -->
+                        </div>
+                    </div>
+                    <div class="review-form">
+                        <h4>강의평가 작성</h4>
+                        <form onsubmit="submitReview(event)">
+                            <select id="review-course-select" required>
+                                <option value="">과목 선택</option>
+                            </select>
+                            <div class="rating">
+                                <span>평점:</span>
+                                <div class="stars" id="rating-stars">
+                                    <span class="star" data-rating="1">★</span>
+                                    <span class="star" data-rating="2">★</span>
+                                    <span class="star" data-rating="3">★</span>
+                                    <span class="star" data-rating="4">★</span>
+                                    <span class="star" data-rating="5">★</span>
+                                </div>
+                            </div>
+                            <textarea placeholder="강의평가를 작성해주세요..." required></textarea>
+                            <button type="submit">평가 제출</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-
-    <ul id="my-schedule-list"></ul>
-
     <script src="/static/js/app.js"></script>
 </body>
 </html>

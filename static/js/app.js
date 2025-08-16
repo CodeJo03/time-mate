@@ -218,11 +218,220 @@ function logout() {
   showAuthModal()
 }
 
+class TimeMateCalendar {
+  constructor() {
+    this.currentDate = new Date();
+    this.today = new Date();
+    this.events = {
+      '2025-09-01': 'Labor Day'
+    };
+
+    this.init();
+  }
+
+  init() {
+    this.renderCalendar();
+    this.bindEvents();
+    this.updateDDay();
+  }
+
+  bindEvents() {
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+      this.renderCalendar();
+    });
+
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+      this.renderCalendar();
+    });
+
+    document.querySelector('.today-btn').addEventListener('click', () => {
+      this.currentDate = new Date();
+      this.renderCalendar();
+    });
+
+    document.getElementById('prevDay').addEventListener('click', () => {
+      this.changeMenuDate(-1);
+    });
+
+    document.getElementById('nextDay').addEventListener('click', () => {
+      this.changeMenuDate(1);
+    });
+  }
+
+  renderCalendar() {
+    const year = this.currentDate.getFullYear();
+    const month = this.currentDate.getMonth();
+
+    // 달 이름
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    document.querySelector('.calendar-title').textContent = `${monthNames[month]} ${year}`;
+
+    // 이번달 첫날, 마지막 날 계산
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDayOfWeek = firstDay.getDay();
+
+    // 전달 마지막 날 표시
+    const prevMonth = new Date(year, month, 0);
+    const daysInPrevMonth = prevMonth.getDate();
+
+    const calendarDays = document.getElementById('calendarDays');
+    calendarDays.innerHTML = '';
+
+    // 전달
+    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+      const day = daysInPrevMonth - i;
+      const dayElement = this.createDayElement(day, 'other-month');
+      calendarDays.appendChild(dayElement);
+    }
+
+    // 이번달
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dayElement = this.createDayElement(day);
+
+      // 오늘 날짜 표시
+      if (
+        year === this.today.getFullYear() &&
+        month === this.today.getMonth() &&
+        day === this.today.getDate()
+      ) {
+        dayElement.classList.add('today');
+      }
+
+      // 이벤트 확인
+      const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      if (this.events[dateString]) {
+        dayElement.classList.add('has-event');
+      }
+
+      calendarDays.appendChild(dayElement);
+    }
+
+    // 다음달
+    const totalCells = calendarDays.children.length;
+    const remainingCells = 42 - totalCells; // 달력 형태
+
+    for (let day = 1; day <= remainingCells; day++) {
+      const dayElement = this.createDayElement(day, 'other-month');
+      calendarDays.appendChild(dayElement);
+    }
+  }
+
+  createDayElement(day, className = '') {
+    const dayElement = document.createElement('div');
+    dayElement.className = `calendar-day ${className}`;
+    dayElement.textContent = day;
+
+    dayElement.addEventListener('click', () => {
+      // 이전 선택 삭제하기
+      document.querySelectorAll('.calendar-day.selected').forEach(el => {
+        el.classList.remove('selected');
+      });
+
+      // 현재 선택 반영하기
+      if (!className.includes('other-month')) {
+        dayElement.classList.add('selected');
+      }
+    });
+
+    return dayElement;
+  }
+
+  updateDDay() {
+    // 디데이 계산 샘플
+    const satDate = new Date(2025, 11, 13);
+    const today = new Date();
+    const diffTime = satDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    document.querySelector('.dday-count').textContent = `D - ${diffDays}`;
+  }
+
+  changeMenuDate(direction) {
+    const menuDateElement = document.querySelector('.menu-date-sub');
+    const currentDateText = menuDateElement.textContent;
+    const [year, month, day] = currentDateText.split('.').map(num => parseInt(num));
+
+    const menuDate = new Date(year, month - 1, day);
+    menuDate.setDate(menuDate.getDate() + direction);
+
+    const newDateString = `${menuDate.getFullYear()}.${String(menuDate.getMonth() + 1).padStart(2, '0')}.${String(menuDate.getDate()).padStart(2, '0')}`;
+    menuDateElement.textContent = newDateString;
+
+    this.updateMenuItems(menuDate);
+  }
+
+  updateMenuItems(date) {
+    // 급식 데이터 샘플
+    const menus = [
+      ['현미밥', '닭강정', '마카로니 샐러드', '순두부찌개', '배추김치', '제철 컵과일'],
+      ['백미밥', '돈까스', '양배추샐러드', '된장찌개', '깍두기', '요구르트'],
+      ['잡곡밥', '불고기', '시금치나물', '미역국', '김치', '과일'],
+      ['현미밥', '생선구이', '콩나물무침', '계란국', '열무김치', '우유'],
+      ['백미밥', '치킨카레', '피클', '콘스프', '배추김치', '푸딩']
+    ];
+
+    const dayOfWeek = date.getDay();
+    const todayMenu = menus[dayOfWeek % menus.length];
+
+    const menuItems = document.querySelectorAll('.menu-item');
+    todayMenu.forEach((item, index) => {
+      if (menuItems[index]) {
+        menuItems[index].textContent = item;
+      }
+    });
+  }
+}
+
+// 시작 시 캘린더 불러오기
+document.addEventListener('DOMContentLoaded', () => {
+  new TimeMateCalendar();
+
+  // 상호작용 기능 추가
+  addInteractiveFeatures();
+});
+
+function addInteractiveFeatures() {
+  // 마우스 올려놨을 때 효과
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+
+      document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.classList.remove('active');
+      });
+
+      item.classList.add('active');
+    });
+  });
+
+  // 명언 샘플 데이터
+  const motivationalMessages = [
+    '오늘 걷지 않으면 내일 뛰어야 한다',
+    '성공은 준비된 자에게 온다',
+    '꿈을 이루는 것은 불가능이 아니다',
+    '노력은 배신하지 않는다',
+    '오늘의 나는 어제의 나보다 발전했다'
+  ];
+
+  let messageIndex = 0;
+  setInterval(() => {
+    messageIndex = (messageIndex + 1) % motivationalMessages.length;
+    document.querySelector('.motivation-card p').textContent = motivationalMessages[messageIndex];
+  }, 10000); // 10초마다 바꾸기
+}
+
 // 대시보드 관련 함수들
 function showDashboard() {
-  document.getElementById("login-modal").classList.add("hidden")
-  document.getElementById("signup-modal").classList.add("hidden")
-  document.getElementById("main-dashboard").classList.remove("hidden")
+  document.getElementById("login-modal")?.classList.add("hidden")
+  document.getElementById("signup-modal")?.classList.add("hidden")
+  document.getElementById("dashboard-view")?.classList.remove("hidden")
 
   // 기본 뷰 표시
   showView("dashboard")
@@ -242,7 +451,6 @@ function showView(viewName) {
   // 네비게이션 버튼 상태 업데이트
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     if (btn.dataset.view === viewName) {
-      
       btn.classList.add("active")
     } else {
       btn.classList.remove("active")
@@ -265,6 +473,7 @@ function showView(viewName) {
     case "review":
       renderReviews()
       populateCourseSelect(); // 추가: 강의평가 뷰일 때 과목 목록 채우기
+      setupRatingStars(); // 별점 설정
       break
   }
 
@@ -340,15 +549,15 @@ function renderGroupSchedule() {
   // 그룹 목록 렌더링
   const groupList = document.getElementById("group-list")
   groupList.innerHTML = `
-        <div class="group-item">
-            <span>스터디 그룹 1</span>
-            <button onclick="toggleGroup(1)">토글</button>
-        </div>
-        <div class="group-item">
-            <span>스터디 그룹 2</span>
-            <button onclick="toggleGroup(2)">토글</button>
-        </div>
-    `
+    <div class="group-item">
+      <span>스터디 그룹 1</span>
+      <button onclick="toggleGroup(1)">토글</button>
+    </div>
+    <div class="group-item">
+      <span>스터디 그룹 2</span>
+      <button onclick="toggleGroup(2)">토글</button>
+    </div>
+  `
 }
 
 function renderScheduleInGrid(grid) {
@@ -403,11 +612,11 @@ function renderTodayClasses() {
     .map(
       (classItem) => `
         <div class="class-item">
-            <strong>${classItem.name}</strong><br>
-            ${classItem.startTime}:00 - ${classItem.startTime + classItem.duration}:00<br>
-            ${classItem.room} (${classItem.professor})
+          <strong>${classItem.name}</strong><br>
+          ${classItem.startTime}:00 - ${classItem.startTime + classItem.duration}:00<br>
+          ${classItem.room} (${classItem.professor})
         </div>
-    `,
+      `,
     )
     .join("")
 }
@@ -416,13 +625,13 @@ function showClassDetails(classItem) {
   const detailsContainer = document.getElementById("course-details")
   if (detailsContainer) {
     detailsContainer.innerHTML = `
-            <h5>${classItem.name}</h5>
-            <p><strong>교수:</strong> ${classItem.professor}</p>
-            <p><strong>강의실:</strong> ${classItem.room}</p>
-            <p><strong>시간:</strong> ${classItem.startTime}:00 - ${classItem.startTime + classItem.duration}:00</p>
-            <button onclick="editClass(${classItem.id})">수정</button>
-            <button onclick="deleteClass(${classItem.id})">삭제</button>
-        `
+      <h5>${classItem.name}</h5>
+      <p><strong>교수:</strong> ${classItem.professor}</p>
+      <p><strong>강의실:</strong> ${classItem.room}</p>
+      <p><strong>시간:</strong> ${classItem.startTime}:00 - ${classItem.startTime + classItem.duration}:00</p>
+      <button onclick="editClass(${classItem.id})">수정</button>
+      <button onclick="deleteClass(${classItem.id})">삭제</button>
+    `
   }
 }
 
@@ -444,19 +653,19 @@ async function renderReviews() {
       .map(
         (review) => `
           <div class="review-item">
-              <h5>${review.course}</h5>
-              <div class="rating">
-                  ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}
-              </div>
-              <div class="comments">
-                ${review.comments.map(c => `
-                  <p>${c.content}</p>
-                  <small>작성자: ${c.author}</small>
-                  <small>작성일: ${c.createdAt ? c.createdAt.split("T")[0] : ""}</small>
-                `).join("")}
-              </div>
+            <h5>${review.course}</h5>
+            <div class="rating">
+              ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}
+            </div>
+            <div class="comments">
+              ${review.comments.map(c => `
+                <p>${c.content}</p>
+                <small>작성자: ${c.author}</small>
+                <small>작성일: ${c.createdAt ? c.createdAt.split("T")[0] : ""}</small>
+              `).join("")}
+            </div>
           </div>
-      `,
+        `,
       )
       .join("")
   } catch (error) {
@@ -614,7 +823,6 @@ function showView(viewName) {
   // 네비게이션 버튼 상태 업데이트
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     if (btn.dataset.view === viewName) {
-      
       btn.classList.add("active")
     } else {
       btn.classList.remove("active")
@@ -637,13 +845,13 @@ function showView(viewName) {
     case "review":
       renderReviews()
       populateCourseSelect(); // 추가: 강의평가 뷰일 때 과목 목록 채우기
+      setupRatingStars(); // 별점 설정
       break
   }
 
   if (viewName === "individual") {
     renderMyScheduleList();
   }
-
 }
 
 // 과목 선택 셀렉트 박스 채우기
