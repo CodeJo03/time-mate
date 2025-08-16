@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (token) {
     showDashboard()
   } else {
-    showAuthModal()
+    openLoginModal()
   }
 
   // 별점 이벤트 리스너

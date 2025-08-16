@@ -58,11 +58,12 @@ def signup():
 
         user_data = {
             'email': data['email'],
+            'user_id':data['user_id'],
             'password': data['password'],
             'name': data['name'],
-            'student_id': data['student_id'],
             'school': data['school'],
-            'origin_answer':data['origin_answer']
+            'origin_answer':data['origin_answer'],
+            'class_ids':[]
         }
         print(user_data)
         result = users.insert_one(user_data)
