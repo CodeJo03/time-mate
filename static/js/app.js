@@ -266,6 +266,11 @@ function showView(viewName) {
       renderReviews()
       break
   }
+
+  // 개인 시간표 뷰가 활성화될 때 호출되는 부분에 아래 코드 추가
+  if (viewName === "individual") {
+    renderMyScheduleList();
+  }
 }
 
 // 시간표 렌더링
@@ -543,4 +548,82 @@ function deleteClass(classId) {
     // TODO: 서버에 삭제 요청
 
   }
+}
+
+async function fetchMySchedule() {
+  if (!currentUser) return;
+  const response = await fetch(`/api/my-schedule?user_id=${currentUser.id}`);
+  const data = await response.json();
+  // 스케쥴 리스트에 추가
+  const scheduleList = document.getElementById("my-schedule-list");
+  scheduleList.innerHTML = "";
+  data.subjects.forEach(name => {
+    const li = document.createElement("li");
+    li.textContent = name;
+    scheduleList.appendChild(li);
+  });
+}
+
+// 개인 시간표 뷰가 활성화될 때 호출되는 부분에 아래 코드 추가
+async function renderMyScheduleList() {
+  if (!currentUser) return;
+  try {
+    const response = await fetch(`/api/my-schedule?user_id=${currentUser.id}`);
+    const data = await response.json();
+    const scheduleList = document.getElementById("my-schedule-list");
+    scheduleList.innerHTML = "";
+    if (data.subjects && data.subjects.length > 0) {
+      data.subjects.forEach(name => {
+        const li = document.createElement("li");
+        li.textContent = name;
+        scheduleList.appendChild(li);
+      });
+    } else {
+      scheduleList.innerHTML = "<li>등록된 과목이 없습니다.</li>";
+    }
+  } catch (error) {
+    console.error("개인 시간표 불러오기 오류:", error);
+  }
+}
+
+// 개인 시간표 뷰가 보일 때 호출
+function showView(viewName) {
+  // 모든 뷰 숨기기
+  document.querySelectorAll(".view").forEach((view) => {
+    view.classList.add("hidden")
+  })
+
+  // 네비게이션 버튼 상태 업데이트
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    if (btn.dataset.view === viewName) {
+      
+      btn.classList.add("active")
+    } else {
+      btn.classList.remove("active")
+    }
+  })
+
+  // 선택된 뷰 표시
+  document.getElementById(`${viewName}-view`).classList.remove("hidden")
+
+  currentView = viewName
+
+  // 뷰별 데이터 로드
+  switch (viewName) {
+    case "individual":
+      renderIndividualSchedule()
+      break
+    case "group":
+      renderGroupSchedule()
+      break
+    case "review":
+      renderReviews()
+      break
+  }
+
+  // 개인 시간표 뷰가 활성화될 때 호출되는 부분에 아래 코드 추가
+  if (viewName === "individual") {
+    renderMyScheduleList();
+  }
+
 }

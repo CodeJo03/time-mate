@@ -63,7 +63,7 @@ def signup():
             'name': data['name'],
             'school': data['school'],
             'origin_answer': data['origin_answer'],
-            'class_ids': []  # 빈 리스트로 변경
+            'class_ids': ["자료구조"]  # 빈 리스트로 변경
         }
         print(user_data)
         result = users.insert_one(user_data)
@@ -122,6 +122,23 @@ def get_schedules():
         return Response(json.dumps(schedules_list, ensure_ascii=False), status=200, mimetype='application/json')
     except Exception as e:
         return Response(json.dumps({'message': '시간표 조회 오류', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
+
+@app.route('/api/my-schedule', methods=['GET'])
+def get_my_schedule():
+    user_id = request.args.get('user_id')
+    print(user_id)
+    user = users.find_one({'_id': ObjectId(user_id)})  # user_id -> _id로 변경
+    if not user:
+        return Response(json.dumps({'message': '사용자를 찾을 수 없습니다.'}, ensure_ascii=False), status=404, mimetype='application/json')
+    class_ids = user.get('class_ids', [])
+    schedule_list = []
+    for ids in class_ids:
+        print(ids)
+        if schedules.find_one({'_id': ObjectId(ids)}):
+            print("success")
+            schedule_list.append(schedules.find_one({'_id': ObjectId(ids)}))
+    subject_names = [item.get('name') for item in schedule_list]
+    return Response(json.dumps({'subjects': subject_names}, ensure_ascii=False), status=200, mimetype='application/json')
 
 # 이하 review, group 관련 API들도 같은 방식으로 Response로 변환
 # ObjectId는 str() 변환 후 응답
