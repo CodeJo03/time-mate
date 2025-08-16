@@ -1,0 +1,128 @@
+from flask import Flask, request, render_template, session, Response
+from flask_cors import CORS
+from pymongo import MongoClient
+import datetime
+from functools import wraps
+import json
+from bson import ObjectId
+
+app = Flask(__name__)
+app.config['SECRET_KEY'] = 'your-secret-key-here'  # 환경변수로 설정 권장
+CORS(app)
+
+# MongoDB 연결
+uri = "mongodb+srv://woo15907:Gzoro15907@cluster0.fkjfyzu.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0&tlsAllowInvalidCertificates=true"
+client = MongoClient(uri, 27017)
+db = client.timemate
+
+# 컬렉션
+users = db.users
+schedules = db.schedules
+reviews = db.reviews
+groups = db.groups
+
+# 세션 인증 데코레이터
+def login_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        user_id = session.get('user_id')
+        if not user_id:
+            return Response(json.dumps({'message': '로그인이 필요합니다.'}, ensure_ascii=False), status=401, mimetype='application/json')
+        
+        current_user = users.find_one({'_id': ObjectId(user_id)})
+        if not current_user:
+            return Response(json.dumps({'message': '유효하지 않은 세션입니다.'}, ensure_ascii=False), status=401, mimetype='application/json')
+
+        return f(current_user, *args, **kwargs)
+    return decorated
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/api/signup', methods=['POST'])
+def signup():
+    try:
+        data = request.get_json()
+        print(data)
+        required_fields = ['email', 'password', 'name', 'student_id', 'school', 'origin_answer']
+        for field in required_fields:
+            if field not in data:
+                return Response(json.dumps({'message': f'{field}는 필수 항목입니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
+
+        if users.find_one({'email': data['email']}):
+            return Response(json.dumps({'message': '이미 존재하는 이메일입니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
+
+        if users.find_one({'student_id': data['student_id']}):
+            return Response(json.dumps({'message': '이미 존재하는 학번입니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
+
+        user_data = {
+            'email': data['email'],
+            'password': data['password'],
+            'name': data['name'],
+            'student_id': data['student_id'],
+            'school': data['school'],
+            'origin_answer':data['origin_answer']
+        }
+        print(user_data)
+        result = users.insert_one(user_data)
+        
+        return Response(json.dumps({'message': '회원가입이 완료되었습니다.', 'userId': str(result.inserted_id)}, ensure_ascii=False), status=201, mimetype='application/json')
+    except Exception as e:
+        return Response(json.dumps({'message': '서버 오류가 발생했습니다.', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
+
+@app.route('/api/login', methods=['POST'])
+def login():
+    try:
+        data = request.get_json()
+        if not data.get('email') or not data.get('password'):
+            return Response(json.dumps({'message': '이메일과 비밀번호를 입력해주세요.'}, ensure_ascii=False), status=400, mimetype='application/json')
+
+        user = users.find_one({'email': data['email']})
+        if not user or user['password'] != data['password']:
+            return Response(json.dumps({'message': '이메일 또는 비밀번호가 올바르지 않습니다.'}, ensure_ascii=False), status=401, mimetype='application/json')
+
+        session['user_id'] = str(user['_id'])
+
+        return Response(json.dumps({
+            'message': '로그인 성공',
+            'user': {
+                'id': str(user['_id']),
+                'email': user['email'],
+                'name': user['name'],
+                'student_id': user['student_id']
+            }
+        }, ensure_ascii=False), status=200, mimetype='application/json')
+    except Exception as e:
+        return Response(json.dumps({'message': '서버 오류가 발생했습니다.', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
+
+@app.route('/api/logout', methods=['POST'])
+@login_required
+def logout(current_user):
+    session.clear()
+    return Response(json.dumps({'message': '로그아웃 되었습니다.'}, ensure_ascii=False), status=200, mimetype='application/json')
+
+@app.route('/api/schedules', methods=['GET'])
+def get_schedules():
+    try:
+        schedules_list = []
+        for item in schedules.find():
+            schedules_list.append({
+                'id': str(item.get('_id')),
+                'name': item.get('name'),
+                'day': item.get('day'),
+                'startTime': item.get('startTime'),
+                'duration': item.get('duration'),
+                'room': item.get('room'),
+                'professor': item.get('professor'),
+                'type': item.get('type')
+            })
+        return Response(json.dumps(schedules_list, ensure_ascii=False), status=200, mimetype='application/json')
+    except Exception as e:
+        return Response(json.dumps({'message': '시간표 조회 오류', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
+
+# 이하 review, group 관련 API들도 같은 방식으로 Response로 변환
+# ObjectId는 str() 변환 후 응답
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5000)

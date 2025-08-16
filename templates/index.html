@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeMate</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 로그인 모달 -->
+        <div id="login-modal" class="modal hidden">
+            <div class="modal-overlay" onclick="closeLoginModal()"></div>
+            <div class="modal-content">
+                <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+                <div class="auth-container">
+                    <div class="logo">
+                        <div class="logo-circle">
+                            <span>TimeMate</span>
+                        </div>
+                    </div>
+                    <div class="auth-form">
+                        <h2>로그인</h2>
+                        <form onsubmit="handleLogin(event)">
+                            <input type="email" name="email" placeholder="이메일" required>
+                            <input type="password" name="password" placeholder="비밀번호" required>
+                            <button type="submit">로그인</button>
+                        </form>
+                        <p>계정이 없으신가요? <a href="#" onclick="showSignupModal()">회원가입</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 회원가입 모달 -->
+        <div id="signup-modal" class="modal hidden">
+            <div class="modal-overlay" onclick="closeSignupModal()"></div>
+            <div class="modal-content">
+                <button class="close-btn" onclick="closeSignupModal()">&times;</button>
+                <div class="auth-container">
+                    <div class="logo">
+                        <div class="logo-circle">
+                            <span>TimeMate</span>
+                        </div>
+                    </div>
+                    <div class="auth-form">
+                        <h2>회원가입</h2>
+                        <form onsubmit="handleSignup(event)">
+                            <input type="email" name="email" placeholder="이메일" required>
+                            <input type="password" name="password" placeholder="비밀번호" required>
+                            <input type="text" name="name" placeholder="이름" required>
+                            <input type="text" name="student_id" placeholder="학번" required>
+                            <input type="text" name="school" placeholder="학교" required>
+                            <input type="text" name="origin_answer" placeholder="개인질문" required>
+                            <button type="submit">가입하기</button>
+                        </form>
+                        <p>이미 계정이 있으신가요? <a href="#" onclick="showLoginModal()">로그인</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 메인 대시보드 -->
+        <div id="main-dashboard" class="hidden">
+            <header class="header">
+                <div class="logo"><button onclick = "showView('dashboard')" class="nav-btn active">TimeMate</button></div> <!-- 메인 로고 클릭을 통한 메인 화면-->
+                <nav class="nav">
+                    <button onclick="showView('individual')" class="nav-btn">개인 시간표</button>
+                    <button onclick="showView('group')" class="nav-btn">그룹 스터디</button>
+                    <button onclick="showView('review')" class="nav-btn">강의평가</button>
+                    <button onclick="showView('~~~')" class="nav-btn">주변 스터디 장소</button> <!--구현해야 함-->
+                </nav>
+                <button onclick="logout()" class="logout-btn">로그아웃</button>
+            </header>
+
+            <main class="main-content">
+                <!-- 대시보드 뷰 -->
+                <div id="dashboard-view" class="view">
+                    <div class="dashboard-layout">
+                        <div class="schedule-section">
+                            <h3>이번 주 시간표</h3>
+                            <div class="schedule-grid" id="schedule-grid">
+                                <!-- 시간표 그리드가 JavaScript로 생성됩니다 -->
+                            </div>
+                        </div>
+                        <div class="info-panel">
+                            <div class="countdown-card">
+                                <h4>수강신청까지</h4>
+                                <div class="countdown">D-91</div>
+                            </div>
+                            <div class="today-classes">
+                                <h4>오늘의 수업</h4>
+                                <div class="class-list" id="today-classes">
+                                    <!-- 오늘 수업 목록 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 개인 시간표 뷰 -->
+                <div id="individual-view" class="view hidden">
+                    <div class="individual-layout">
+                        <div class="schedule-section">
+                            <h3>개인 시간표</h3>
+                            <div class="schedule-grid detailed" id="individual-schedule">
+                                <!-- 상세 시간표 -->
+                            </div>
+                        </div>
+                        <div class="course-info">
+                            <h4>강의 정보</h4>
+                            <div id="course-details">
+                                <p>과목을 클릭하여 정보를 확인하세요.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 그룹 스터디 뷰 -->
+                <div id="group-view" class="view hidden">
+                    <div class="group-layout">
+                        <div class="schedule-section">
+                            <h3>그룹 시간표</h3>
+                            <div class="schedule-grid group" id="group-schedule">
+                                <!-- 그룹 시간표 -->
+                            </div>
+                        </div>
+                        <div class="group-panel">
+                            <h4>그룹 관리</h4>
+                            <div class="group-list" id="group-list">
+                                <!-- 그룹 목록 -->
+                            </div>
+                            <button onclick="addGroup()" class="add-group-btn">그룹 추가</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 강의평가 뷰 -->
+                <div id="review-view" class="view hidden">
+                    <div class="review-layout">
+                        <div class="review-list">
+                            <h3>강의평가</h3>
+                            <div id="reviews-container">
+                                <!-- 강의평가 목록 -->
+                            </div>
+                        </div>
+                        <div class="review-form">
+                            <h4>강의평가 작성</h4>
+                            <form onsubmit="submitReview(event)">
+                                <select required>
+                                    <option value="">과목 선택</option>
+                                    <option value="math">수학</option>
+                                    <option value="physics">물리학</option>
+                                    <option value="chemistry">화학</option>
+                                </select>
+                                <div class="rating">
+                                    <span>평점:</span>
+                                    <div class="stars" id="rating-stars">
+                                        <span class="star" data-rating="1">★</span>
+                                        <span class="star" data-rating="2">★</span>
+                                        <span class="star" data-rating="3">★</span>
+                                        <span class="star" data-rating="4">★</span>
+                                        <span class="star" data-rating="5">★</span>
+                                    </div>
+                                </div>
+                                <textarea placeholder="강의평가를 작성해주세요..." required></textarea>
+                                <button type="submit">평가 제출</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+// 전역 상태
+let currentUser = null
+let currentView = "dashboard"
+let selectedRating = 0
+let scheduleData = [] // sampleSchedule 대신 실제 데이터 저장
+
+// 샘플 데이터
+const sampleSchedule = [
+  { id: 1, name: "수학", day: 1, startTime: 9, duration: 2, room: "101호", professor: "김교수", type: "math" },
+  { id: 2, name: "물리학", day: 2, startTime: 10, duration: 1, room: "201호", professor: "이교수", type: "physics" },
+  { id: 3, name: "화학", day: 3, startTime: 14, duration: 2, room: "301호", professor: "박교수", type: "chemistry" },
+]
+
+const sampleReviews = [
+  { id: 1, course: "수학", rating: 4, content: "설명이 명확하고 이해하기 쉬웠습니다.", author: "익명" },
+  { id: 2, course: "물리학", rating: 5, content: "실험 위주의 수업이 매우 흥미로웠습니다.", author: "익명" },
+  { id: 3, course: "화학", rating: 3, content: "내용이 어려웠지만 교수님이 친절하셨습니다.", author: "익명" },
+]
+
+// 초기화
+document.addEventListener("DOMContentLoaded", () => {
+  // 로그인 상태 확인
+  const token = localStorage.getItem("token")
+  if (token) {
+    showDashboard()
+  } else {
+    showAuthModal()
+  }
+
+  // 별점 이벤트 리스너
+  setupRatingStars()
+})
+
+// 인증 관련 함수들
+function showAuthModal() {
+  showLoginModal()
+}
+
+function closeModal() {
+  document.getElementById("auth-modal").classList.add("hidden")
+}
+
+function showLogin() {
+  document.getElementById("login-form").classList.remove("hidden")
+  document.getElementById("signup-form").classList.add("hidden")
+}
+
+function showSignup() {
+  document.getElementById("login-form").classList.add("hidden")
+  document.getElementById("signup-form").classList.remove("hidden")
+}
+
+function showLoginModal() {
+  document.getElementById("login-modal").classList.remove("hidden")
+  document.getElementById("signup-modal").classList.add("hidden")
+  document.getElementById("main-dashboard").classList.add("hidden")
+}
+
+function showSignupModal() {
+  document.getElementById("signup-modal").classList.remove("hidden")
+  document.getElementById("login-modal").classList.add("hidden")
+  document.getElementById("main-dashboard").classList.add("hidden")
+}
+
+function closeLoginModal() {
+  document.getElementById("login-modal").classList.add("hidden")
+}
+
+function closeSignupModal() {
+  document.getElementById("signup-modal").classList.add("hidden")
+}
+
+async function handleLogin(event) {
+  event.preventDefault()
+  const formData = new FormData(event.target)
+  const email = formData.get("email") || event.target.querySelector('input[type="email"]').value
+  const password = formData.get("password") || event.target.querySelector('input[type="password"]').value
+
+  try {
+    const response = await fetch("/api/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password }),
+    })
+
+    const data = await response.json()
+
+    if (response.ok) {
+      localStorage.setItem("token", data.token)
+      currentUser = data.user
+      showDashboard()
+      // closeModal() 호출 삭제
+      console.log("success")
+    } else {
+      alert(data.message || "로그인에 실패했습니다.")
+    }
+  } catch (error) {
+    console.error("Login error:", error)
+    alert("로그인 중 오류가 발생했습니다.")
+  }
+}
+
+async function handleSignup(event) {
+  event.preventDefault()
+  const formData = new FormData(event.target)
+  const inputs = event.target.querySelectorAll("input")
+
+  const userData = {
+    email: inputs[0].value,
+    password: inputs[1].value,
+    name: inputs[2].value,
+    student_id: inputs[3].value,
+    school: inputs[4].value,
+    origin_answer: inputs[5].value
+  }
+
+  try {
+    const response = await fetch("/api/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(userData),
+    })
+
+    const data = await response.json()
+
+    if (response.ok) {
+      alert("회원가입이 완료되었습니다. 로그인해주세요.")
+      showLogin()
+    } else {
+      alert(data.message || "회원가입에 실패했습니다.")
+    }
+  } catch (error) {
+    console.error("Signup error:", error)
+    alert("회원가입 중 오류가 발생했습니다.")
+  }
+}
+
+function logout() {
+  localStorage.removeItem("token")
+  currentUser = null
+  showAuthModal()
+}
+
+// 대시보드 관련 함수들
+function showDashboard() {
+  document.getElementById("login-modal").classList.add("hidden")
+  document.getElementById("signup-modal").classList.add("hidden")
+  document.getElementById("main-dashboard").classList.remove("hidden")
+
+  // 기본 뷰 표시
+  showView("dashboard")
+
+  // 시간표 렌더링
+  renderSchedule()
+  renderTodayClasses()
+  renderReviews()
+}
+
+function showView(viewName) {
+  // 모든 뷰 숨기기
+  document.querySelectorAll(".view").forEach((view) => {
+    view.classList.add("hidden")
+  })
+
+  // 네비게이션 버튼 상태 업데이트
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    if (btn.dataset.view === viewName) {
+      
+      btn.classList.add("active")
+    } else {
+      btn.classList.remove("active")
+    }
+  })
+
+  // 선택된 뷰 표시
+  document.getElementById(`${viewName}-view`).classList.remove("hidden")
+
+  currentView = viewName
+
+  // 뷰별 데이터 로드
+  switch (viewName) {
+    case "individual":
+      renderIndividualSchedule()
+      break
+    case "group":
+      renderGroupSchedule()
+      break
+    case "review":
+      renderReviews()
+      break
+  }
+}
+
+// 시간표 렌더링
+async function renderSchedule() {
+  const grid = document.getElementById("schedule-grid")
+  grid.innerHTML = ""
+
+  // 데이터가 없으면 서버에서 받아오기
+  if (scheduleData.length === 0) {
+    try {
+      const response = await fetch("/api/schedules")
+      scheduleData = await response.json()
+    } catch (error) {
+      grid.innerHTML = "<p>시간표 데이터를 불러올 수 없습니다.</p>"
+      return
+    }
+  }
+
+  // 헤더 생성
+  const days = ["", "월", "화", "수", "목", "금"]
+  days.forEach((day) => {
+    const dayHeader = document.createElement("div")
+    dayHeader.className = "day-header"
+    dayHeader.textContent = day
+    grid.appendChild(dayHeader)
+  })
+
+  // 시간 슬롯 생성
+  for (let hour = 9; hour <= 20; hour++) {
+    const timeSlot = document.createElement("div")
+    timeSlot.className = "time-slot"
+    timeSlot.textContent = `${hour}:00`
+    grid.appendChild(timeSlot)
+
+    for (let day = 1; day <= 5; day++) {
+      const slot = document.createElement("div")
+      slot.className = "schedule-slot"
+      slot.dataset.day = day
+      slot.dataset.hour = hour
+
+      // 해당 시간에 수업이 있는지 확인
+      const classItem = scheduleData.find(
+        (item) => item.day === day && item.startTime <= hour && hour < item.startTime + item.duration,
+      )
+
+      if (classItem) {
+        slot.className = `class-block ${classItem.type}`
+        slot.textContent = classItem.name
+        slot.onclick = () => showClassDetails(classItem)
+      }
+
+      grid.appendChild(slot)
+    }
+  }
+}
+
+function renderIndividualSchedule() {
+  const grid = document.getElementById("individual-schedule")
+  // 개인 시간표는 기본 시간표와 동일하게 렌더링
+  renderScheduleInGrid(grid)
+}
+
+function renderGroupSchedule() {
+  const grid = document.getElementById("group-schedule")
+  renderScheduleInGrid(grid)
+
+  // 그룹 목록 렌더링
+  const groupList = document.getElementById("group-list")
+  groupList.innerHTML = `
+        <div class="group-item">
+            <span>스터디 그룹 1</span>
+            <button onclick="toggleGroup(1)">토글</button>
+        </div>
+        <div class="group-item">
+            <span>스터디 그룹 2</span>
+            <button onclick="toggleGroup(2)">토글</button>
+        </div>
+    `
+}
+
+function renderScheduleInGrid(grid) {
+  grid.innerHTML = ""
+
+  const days = ["", "월", "화", "수", "목", "금"]
+  days.forEach((day) => {
+    const dayHeader = document.createElement("div")
+    dayHeader.className = "day-header"
+    dayHeader.textContent = day
+    grid.appendChild(dayHeader)
+  })
+
+  for (let hour = 9; hour <= 20; hour++) {
+    const timeSlot = document.createElement("div")
+    timeSlot.className = "time-slot"
+    timeSlot.textContent = `${hour}:00`
+    grid.appendChild(timeSlot)
+
+    for (let day = 1; day <= 5; day++) {
+      const slot = document.createElement("div")
+      slot.className = "schedule-slot"
+
+      // sampleSchedule -> scheduleData
+      const classItem = scheduleData.find(
+        (item) => item.day === day && item.startTime <= hour && hour < item.startTime + item.duration,
+      )
+
+      if (classItem) {
+        slot.className = `class-block ${classItem.type}`
+        slot.textContent = classItem.name
+        slot.onclick = () => showClassDetails(classItem)
+      }
+
+      grid.appendChild(slot)
+    }
+  }
+}
+
+function renderTodayClasses() {
+  const container = document.getElementById("today-classes")
+  const today = new Date().getDay() // 0: 일요일, 1: 월요일, ...
+
+  const todayClasses = sampleSchedule.filter((item) => item.day === today)
+
+  if (todayClasses.length === 0) {
+    container.innerHTML = "<p>오늘은 수업이 없습니다.</p>"
+    return
+  }
+
+  container.innerHTML = todayClasses
+    .map(
+      (classItem) => `
+        <div class="class-item">
+            <strong>${classItem.name}</strong><br>
+            ${classItem.startTime}:00 - ${classItem.startTime + classItem.duration}:00<br>
+            ${classItem.room} (${classItem.professor})
+        </div>
+    `,
+    )
+    .join("")
+}
+
+function showClassDetails(classItem) {
+  const detailsContainer = document.getElementById("course-details")
+  if (detailsContainer) {
+    detailsContainer.innerHTML = `
+            <h5>${classItem.name}</h5>
+            <p><strong>교수:</strong> ${classItem.professor}</p>
+            <p><strong>강의실:</strong> ${classItem.room}</p>
+            <p><strong>시간:</strong> ${classItem.startTime}:00 - ${classItem.startTime + classItem.duration}:00</p>
+            <button onclick="editClass(${classItem.id})">수정</button>
+            <button onclick="deleteClass(${classItem.id})">삭제</button>
+        `
+  }
+}
+
+// 강의평가 관련 함수들
+function renderReviews() {
+  const container = document.getElementById("reviews-container")
+  if (!container) return
+
+  container.innerHTML = sampleReviews
+    .map(
+      (review) => `
+        <div class="review-item">
+            <h5>${review.course}</h5>
+            <div class="rating">
+                ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}
+            </div>
+            <p>${review.content}</p>
+            <small>작성자: ${review.author}</small>
+        </div>
+    `,
+    )
+    .join("")
+}
+
+function setupRatingStars() {
+  const stars = document.querySelectorAll(".star")
+  stars.forEach((star, index) => {
+    star.addEventListener("click", () => {
+      selectedRating = index + 1
+      updateStarDisplay()
+    })
+
+    star.addEventListener("mouseover", () => {
+      highlightStars(index + 1)
+    })
+  })
+
+  document.getElementById("rating-stars").addEventListener("mouseleave", () => {
+    updateStarDisplay()
+  })
+}
+
+function highlightStars(rating) {
+  const stars = document.querySelectorAll(".star")
+  stars.forEach((star, index) => {
+    if (index < rating) {
+      star.classList.add("active")
+    } else {
+      star.classList.remove("active")
+    }
+  })
+}
+
+function updateStarDisplay() {
+  highlightStars(selectedRating)
+}
+
+async function submitReview(event) {
+  event.preventDefault()
+  const formData = new FormData(event.target)
+  const course = formData.get("course") || event.target.querySelector("select").value
+  const content = formData.get("content") || event.target.querySelector("textarea").value
+
+  if (selectedRating === 0) {
+    alert("평점을 선택해주세요.")
+    return
+  }
+
+  const reviewData = {
+    course,
+    rating: selectedRating,
+    content,
+  }
+
+  try {
+    const response = await fetch("/api/reviews", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      body: JSON.stringify(reviewData),
+    })
+
+    const data = await response.json()
+
+    if (response.ok) {
+      alert("강의평가가 제출되었습니다.")
+      event.target.reset()
+      selectedRating = 0
+      updateStarDisplay()
+      renderReviews()
+    } else {
+      alert(data.message || "강의평가 제출에 실패했습니다.")
+    }
+  } catch (error) {
+    console.error("Review submission error:", error)
+    alert("강의평가 제출 중 오류가 발생했습니다.")
+  }
+}
+
+// 기타 유틸리티 함수들
+function addGroup() {
+  const groupName = prompt("그룹 이름을 입력하세요:")
+  if (groupName) {
+    // TODO: 서버에 그룹 추가 요청
+    console.log("Adding group:", groupName)
+  }
+}
+
+function toggleGroup(groupId) {
+  // TODO: 그룹 표시/숨김 토글
+  console.log("Toggling group:", groupId)
+}
+
+function editClass(classId) {
+  // TODO: 수업 편집 모달 표시
+  console.log("Editing class:", classId)
+}
+
+function deleteClass(classId) {
+  if (confirm("이 수업을 삭제하시겠습니까?")) {
+    // TODO: 서버에 삭제 요청
+
+  }
+}
