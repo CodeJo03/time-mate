@@ -182,9 +182,9 @@ async function handleSignup(event) {
 
   const userData = {
     email: inputs[0].value,
-    password: inputs[1].value,
-    name: inputs[2].value,
-    student_id: inputs[3].value,
+    user_id: inputs[1].value,
+    password: inputs[2].value,
+    name: inputs[3].value,
     school: inputs[4].value,
     origin_answer: inputs[5].value
   }
@@ -202,7 +202,7 @@ async function handleSignup(event) {
 
     if (response.ok) {
       alert("회원가입이 완료되었습니다. 로그인해주세요.")
-      showLogin()
+      openLoginModal() // showLogin() 대신 openLoginModal() 사용
     } else {
       alert(data.message || "회원가입에 실패했습니다.")
     }

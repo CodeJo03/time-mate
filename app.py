@@ -45,7 +45,7 @@ def signup():
     try:
         data = request.get_json()
         print(data)
-        required_fields = ['email', 'password', 'name', 'student_id', 'school', 'origin_answer']
+        required_fields = ['email', 'user_id', 'password', 'name', 'school', 'origin_answer']
         for field in required_fields:
             if field not in data:
                 return Response(json.dumps({'message': f'{field}는 필수 항목입니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
@@ -53,23 +53,24 @@ def signup():
         if users.find_one({'email': data['email']}):
             return Response(json.dumps({'message': '이미 존재하는 이메일입니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
 
-        if users.find_one({'student_id': data['student_id']}):
-            return Response(json.dumps({'message': '이미 존재하는 학번입니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
+        if users.find_one({'user_id': data['user_id']}):
+            return Response(json.dumps({'message': '이미 존재하는 아이디입니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
 
         user_data = {
             'email': data['email'],
-            'user_id':data['user_id'],
+            'user_id': data['user_id'],
             'password': data['password'],
             'name': data['name'],
             'school': data['school'],
-            'origin_answer':data['origin_answer'],
-            'class_ids':[]
+            'origin_answer': data['origin_answer'],
+            'class_ids': []  # 빈 리스트로 변경
         }
         print(user_data)
         result = users.insert_one(user_data)
         
         return Response(json.dumps({'message': '회원가입이 완료되었습니다.', 'userId': str(result.inserted_id)}, ensure_ascii=False), status=201, mimetype='application/json')
     except Exception as e:
+        print("회원가입 에러:", e)
         return Response(json.dumps({'message': '서버 오류가 발생했습니다.', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
 
 @app.route('/api/login', methods=['POST'])
@@ -90,8 +91,8 @@ def login():
             'user': {
                 'id': str(user['_id']),
                 'email': user['email'],
-                'name': user['name'],
-                'student_id': user['student_id']
+                'name': user['name']
+                # 'student_id': user['student_id']  # 제거
             }
         }, ensure_ascii=False), status=200, mimetype='application/json')
     except Exception as e:
