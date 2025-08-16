@@ -126,7 +126,6 @@ def get_schedules():
 @app.route('/api/my-schedule', methods=['GET'])
 def get_my_schedule():
     user_id = request.args.get('user_id')
-    print(user_id)
     user = users.find_one({'_id': ObjectId(user_id)})  # user_id -> _id로 변경
     if not user:
         return Response(json.dumps({'message': '사용자를 찾을 수 없습니다.'}, ensure_ascii=False), status=404, mimetype='application/json')
