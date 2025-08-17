@@ -10,8 +10,8 @@
     <!-- 메인 대시보드 -->
     <div id="dashboard-view" class="hidden">
         <header class="header">
-            <div class="logo">
-                <img
+            <div class="logo" style="cursor:pointer">
+                <img 
                     src="/static/img/timemate-logo.svg"
                     alt="TimeMate 로고"
                     width="100px"
@@ -30,21 +30,21 @@
              
             <div class="profile">
                 <div class="profile-icon">
-                    <svg width="32" height="32" viewBox="0 0 32 32">
+                    <svg width="32" height="32" viewBox="0 0 32 32" onclick="window.location.href = '/mypage'" style="cursor:pointer">
                         <circle cx="16" cy="16" r="14" fill="#333"/>
                         <circle cx="16" cy="12" r="5" fill="#fff"/>
                         <path d="M6 26c0-5.5 4.5-10 10-10s10 4.5 10 10" fill="#fff"/>
                     </svg>
                 </div>
             </div>
-            <button onclick="logout()" class="logout-btn">로그아웃</button>
+            <button id="auth-btn" onclick="toggleAuth()">로그아웃</button>
         </header>
         <div id="app">
             <!-- 로그인 모달 -->
             <div id="login-modal" class="modal hidden">
                 <div class="modal-overlay" onclick="closeLoginModal()"></div>
                 <div class="modal-content">
-                    <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+                    <!-- <button class="close-btn" onclick="closeLoginModal()">&times;</button> 삭제 -->
                     <div class="auth-container">
                         <div class="logo">
                             <img class="brand-logo" src="/static/img/timemate-logo.svg" alt="TimeMate 로고" />
