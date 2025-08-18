@@ -1,7 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: "Jua", sans-serif;
 }
 
 body {
@@ -10,7 +12,6 @@ body {
     color: #333;
 }
 
-/* 모달 스타일 */
 .modal {
   position: fixed;
   top: 0;
@@ -126,6 +127,7 @@ body {
 .nav {
   display: flex;
   gap: 1rem;
+  margin-left: 50px;
 }
 
 .nav-btn {
@@ -133,7 +135,11 @@ body {
   background: none;
   border: none;
   cursor: pointer;
+  margin-left: 40px;
   border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #262626;
   transition: background-color 0.2s;
 }
 
@@ -144,7 +150,7 @@ body {
 .nav-btn.active {
   color:  #4A90E2;
 }
-.logout-btn {
+#auth-btn {
   padding: 0.5rem 1rem;
   background: #ef4444;
   color: white;
@@ -153,7 +159,6 @@ body {
   cursor: pointer;
 }
 
-/* Header */
 .header {
     background: white;
     border-bottom: 1px solid #e0e0e0;
@@ -177,12 +182,6 @@ body {
     color: #4A90E2;
 }
 
-.nav {
-    display: flex;
-    gap: 2rem;
-}
-
-/* Main Layout */
 .main {
     display: grid;
     grid-template-columns: 300px 1fr 250px;
@@ -201,7 +200,6 @@ body {
     margin-bottom: 1.5rem;
 }
 
-/* D-Day Card */
 .dday-card {
     text-align: center;
     background: linear-gradient(135deg, #ff6b6b, #ee5a52);
@@ -218,7 +216,6 @@ body {
     font-weight: bold;
 }
 
-/* Motivation Card */
 .motivation-card {
     text-align: center;
     font-size: 1rem;
@@ -288,12 +285,13 @@ body {
     align-items: center;
     justify-content: space-between;
     margin-bottom: 1.5rem;
+    margin-left: 120px;
 }
 
 .calendar-title {
     font-size: 1.5rem;
     font-weight: 600;
-    color: white;
+    color: rgb(27, 27, 27);
 }
 
 .calendar-nav-btn {
@@ -303,7 +301,7 @@ body {
     cursor: pointer;
     padding: 0.5rem;
     border-radius: 4px;
-    color: white;
+    color: rgb(27, 27, 27);
 }
 
 .calendar-nav-btn:hover {
@@ -389,6 +387,10 @@ body {
     border-radius: 50%;
 }
 
+.schedule-section, #schedule-grid, .schedule-grid {
+  min-height: 320px;
+  overflow: visible;
+}
 /* Friends Card */
 .friends-header {
     display: flex;
@@ -435,7 +437,6 @@ body {
   display: none;
 }
 
-/* 대시보드 레이아웃 */
 .dashboard-layout {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -445,6 +446,7 @@ body {
 .schedule-section {
   background: white;
   padding: 1.5rem;
+  min-height: 320px;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -532,7 +534,6 @@ body {
   margin-bottom: 0.5rem;
 }
 
-/* 개인 시간표 레이아웃 */
 .individual-layout {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -546,7 +547,6 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-/* 그룹 레이아웃 */
 .group-layout {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -581,7 +581,6 @@ body {
   margin-top: 1rem;
 }
 
-/* 강의평가 레이아웃 */
 .review-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -651,7 +650,7 @@ body {
   cursor: pointer;
 }
 
-/* Responsive */
+/* 반응형 */
 @media (max-width: 1200px) {
     .main {
         grid-template-columns: 250px 1fr 200px;

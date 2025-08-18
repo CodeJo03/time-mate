@@ -1,0 +1,19 @@
+// 리뷰 및 별점 관련
+export function setupRatingStars() {
+  // ...existing code...
+}
+export function highlightStars(rating) {
+  // ...existing code...
+}
+export function updateStarDisplay(selectedRating) {
+  // ...existing code...
+}
+export async function submitReview(event, selectedRating, renderReviews) {
+  // ...existing code...
+}
+export async function renderReviews() {
+  // ...existing code...
+}
+export async function populateCourseSelect() {
+  // ...existing code...
+}

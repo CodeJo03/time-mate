@@ -216,6 +216,11 @@ def submit_review():
         print("리뷰 등록 에러:", e)
         return Response(json.dumps({'message': '서버 오류가 발생했습니다.', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
 
+# 마이페이지 이동
+@app.route('/mypage')
+def mypage():
+    return render_template('mypage.html')
+
 # 이하 review, group 관련 API들도 같은 방식으로 Response로 변환
 # ObjectId는 str() 변환 후 응답
 

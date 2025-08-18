@@ -1,0 +1,4 @@
+/* 강의평가/리뷰 관련 스타일 */
+#reviews-container { margin-top: 2rem; }
+.review-item { background: #f9f9f9; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+.review-rating { color: #ffb400; font-weight: bold; }

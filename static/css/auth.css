@@ -1,0 +1,5 @@
+/* 인증 관련 스타일 */
+#login-modal, #signup-modal, #find-id-modal, #find-pw-modal {
+  width: 350px;
+  max-width: 90vw;
+}
