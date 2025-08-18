@@ -275,6 +275,90 @@ def get_groups():
         print("그룹 목록 조회 에러:", e)
         return Response(json.dumps({'message': '그룹 목록 조회 오류', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
 
+# todo 등록
+@app.route('/api/todos', methods=['POST'])
+def add_todo():
+    try:
+        data = request.get_json()
+        group_id = data.get("group_id")
+        subject = data.get("subject")
+        content = data.get("content")
+
+        if not subject or not content:
+            return Response(
+                json.dumps({'message': '모든 값을 입력하세요.'}, ensure_ascii=False),
+                status=400,
+                mimetype='application/json'
+            )
+
+        todo = {
+            'id': str(ObjectId()),
+            'subject': subject,
+            'content': content,
+            'createdAt': datetime.datetime.utcnow().isoformat(),
+            'status': 'pending'
+        }
+
+        result = groups.update_one(
+            {'_id': ObjectId(group_id)},
+            {'$push': {'todos': todo}}
+        )
+
+        if result.modified_count == 0:
+            return Response(
+                json.dumps({'message': '그룹을 찾을 수 없습니다.'}, ensure_ascii=False),
+                status=404,
+                mimetype='application/json'
+            )
+
+        return Response(
+            json.dumps({'message': 'TODO가 추가되었습니다.', 'todo': todo}, ensure_ascii=False),
+            status=201,
+            mimetype='application/json'
+        )
+
+    except Exception as e:
+        print("TODO 추가 에러:", e)
+        return Response(
+            json.dumps({'message': '서버 오류 발생', 'error': str(e)}, ensure_ascii=False),
+            status=500,
+            mimetype='application/json'
+        )
+
+# todo 조회
+@app.route('/api/todos', methods=['GET'])
+def get_todos():
+    try:
+        group_id = request.args.get("group_id")
+        if not group_id:
+            return Response(
+                json.dumps({'message': 'group_id가 필요합니다.'}, ensure_ascii=False),
+                status=400,
+                mimetype='application/json'
+            )
+
+        group = groups.find_one({'_id': ObjectId(group_id)}, {'todos': 1})
+        if not group:
+            return Response(
+                json.dumps({'message': '그룹을 찾을 수 없습니다.'}, ensure_ascii=False),
+                status=404,
+                mimetype='application/json'
+            )
+
+        todos = group.get('todos', [])
+        return Response(
+            json.dumps(todos, ensure_ascii=False),
+            status=200,
+            mimetype='application/json'
+        )
+
+    except Exception as e:
+        print("TODO 조회 에러:", e)
+        return Response(
+            json.dumps({'message': '서버 오류 발생', 'error': str(e)}, ensure_ascii=False),
+            status=500,
+            mimetype='application/json'
+        )
 # 마이페이지 이동
 @app.route('/mypage')
 def mypage():
