@@ -277,7 +277,7 @@
                         </div>
                           <!-- 입력창 -->
                         <input type="text" id="group-name" placeholder="그룹 이름 입력">
-                        <input type="text" id="student-id" placeholder="친구 ID 입력 (쉼표로 구분)">
+                        <input type="text" id="members-ids" placeholder="친구 ID 입력 (쉼표로 구분)">
                         
                         <button onclick="submitGroup(event)" class="add-group-btn">그룹 추가</button>
                     </div>
@@ -316,15 +316,6 @@
             </div>
         </div>
     </div>
-    <!-- 그룹 추가 폼 -->
-<div class="group-add-form" id="group-add-form">
-    <h5>그룹 생성</h5>
-    <form onsubmit="submitGroup(event)">
-        <input type="text" name="group_name" placeholder="그룹 이름" required>
-        <input type="text" name="member_ids" placeholder="멤버 아이디들(쉼표로 구분)" required>
-        <button type="submit">생성</button>
-    </form>
-</div>
     <script src="/static/js/app.js"></script>
 </body>
 </html>

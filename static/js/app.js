@@ -835,11 +835,14 @@ async function populateCourseSelect() {
   }
 }
 
-async function submitGroup(event) {
-  event.preventDefault();
-  const form = event.target;
-  const groupName = form.group_name.value.trim();
-  const memberIds = form.member_ids.value.split(",").map(id => id.trim()).filter(Boolean);
+// 그룹 추가 함수
+async function addGroup() {
+  const groupName = document.getElementById("group-name").value.trim();
+  const memberIds = document
+    .getElementById("members-ids")
+    .value.split(",")
+    .map(id => id.trim())
+    .filter(Boolean);
 
   if (!groupName || memberIds.length === 0) {
     alert("그룹명과 멤버 아이디를 입력하세요.");
@@ -855,8 +858,11 @@ async function submitGroup(event) {
     const data = await response.json();
     if (response.ok) {
       alert("그룹이 생성되었습니다.");
-      form.reset();
-      // 필요시 그룹 목록 새로고침
+      // 입력 초기화
+      document.getElementById("group-name").value = "";
+      document.getElementById("members-ids").value = "";
+      // 새로 생성된 그룹 화면에 띄우기
+      await renderGroupList();
     } else {
       alert(data.message || "그룹 생성에 실패했습니다.");
     }
