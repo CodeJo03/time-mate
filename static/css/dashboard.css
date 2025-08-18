@@ -1,0 +1,4 @@
+/* 대시보드 및 메인 화면 스타일 */
+header { background: #4a90e2; color: #fff; padding: 1rem; }
+nav { margin-top: 1rem; }
+#main-dashboard { padding: 2rem; }

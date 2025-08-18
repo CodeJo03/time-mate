@@ -1,0 +1,8 @@
+/* 시간표 및 캘린더 관련 스타일 */
+#schedule-grid, #individual-schedule, #group-schedule {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-top: 2rem;
+}
+.class-block { background: #e3f2fd; border-radius: 4px; padding: 0.5rem; }
