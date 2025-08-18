@@ -433,6 +433,8 @@ function showView(viewName) {
       renderIndividualSchedule()
       break
     case "group":
+      renderRanking()
+      renderTodo()
       renderGroupSchedule()
       break
     case "review":
@@ -559,24 +561,222 @@ function renderScheduleInGridWithData(grid, data) {
   }
 }
 
-function renderGroupSchedule() {
-  const grid = document.getElementById("group-schedule")
-  renderScheduleInGrid(grid)
+async function renderGroupSchedule() {
+  const grid = document.getElementById("group-schedule");
+  grid.innerHTML = "";
 
-  // 그룹 목록 렌더링
+  // 그룹 정보 받아오기 (여기서는 첫 번째 그룹 예시)
+  // 실제로는 그룹 선택 기능이 있으면 해당 그룹의 정보를 받아와야 함
+  let group;
+  try {
+    const response = await fetch(`/api/groups?user_id=${currentUser.id}`); // 그룹 목록 API 필요
+    const groups = await response.json();
+    group = groups[0]; // 첫 번째 그룹 사용 (실제 구현에서는 선택된 그룹)
+  } catch (error) {
+    grid.innerHTML = "<p>그룹 정보를 불러올 수 없습니다.</p>";
+    return;
+  }
+  if (!group || !group.members) {
+    grid.innerHTML = "<p>그룹원이 없습니다.</p>";
+    return;
+  }
+
+  // 모든 그룹원의 시간표 데이터 가져오기
+  let allSchedules = [];
+  for (const member of group.members) {
+    for (const cid of member.class_ids) {
+      try {
+        const res = await fetch(`/api/schedules`);
+        const schedules = await res.json();
+        const subject = schedules.find(s => s.id === cid);
+        if (subject) allSchedules.push({ ...subject, member: member.user_id });
+      } catch (e) {}
+    }
+  }
+
+  // 시간표 그리드 생성
+  const days = ["", "월", "화", "수", "목", "금"];
+  days.forEach((day) => {
+    const dayHeader = document.createElement("div");
+    dayHeader.className = "day-header";
+    dayHeader.textContent = day;
+    grid.appendChild(dayHeader);
+  });
+
+  for (let hour = 9; hour <= 20; hour++) {
+    const timeSlot = document.createElement("div");
+    timeSlot.className = "time-slot";
+    timeSlot.textContent = `${hour}:00`;
+    grid.appendChild(timeSlot);
+
+    for (let day = 1; day <= 5; day++) {
+      const slot = document.createElement("div");
+      slot.className = "schedule-slot";
+
+      // 해당 시간에 그룹원 중 한 명이라도 수업이 있으면 비워둠
+      const busy = allSchedules.some(
+        (item) => item.day === day && item.startTime <= hour && hour < item.startTime + item.duration
+      );
+
+      if (!busy) {
+        slot.className = "group-free-block";
+        slot.textContent = "모두 가능";
+      }
+
+      grid.appendChild(slot);
+    }
+  }
+}
+async function renderRanking() {
+  const ranking = document.getElementById("group-ranking")
+  const res = await fetch("/api/ranking")
+  const data = await res.json()
+
+  ranking.innerHTML = `<h3>현재 랭킹</h3>`
+  data.forEach((item, i) => {
+    ranking.innerHTML += `
+      <div class="rank-item">
+        <span>${i+1}. ${item.name}</span>
+        <span>(${item.score}%)</span>
+      </div>
+    `
+  })
+}
+async function addGroup() {
+  const name = document.getElementById("group-name").value
+  const studentIds = document.getElementById("student-id").value
+    .split(",")
+    .map(id => id.trim())
+
+  if (!name || studentIds.length === 0) {
+    alert("그룹 이름과 학생 ID를 입력하세요.")
+    return
+  }
+
+  try {
+    const res = await fetch("/api/groups", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, member_ids: studentIds })
+    })
+
+    const data = await res.json()
+
+    if (res.ok) {
+      alert(data.message)
+      loadGroups()
+    } else {
+      alert(data.message || "그룹 추가 실패")
+    }
+  } catch (err) {
+    console.error("에러 발생:", err)
+    alert("서버와 통신 중 문제가 발생했습니다.")
+  }
+}
+
+async function renderGroupList() {
+  const groupListEl = document.getElementById("group-list");
+  if (!groupListEl || !currentUser?.id) return;
+  groupListEl.innerHTML = "로딩 중...";
+
+  try {
+    const response = await fetch(`/api/groups?user_id=${currentUser.id}`);
+    const groups = await response.json();
+
+    if (!Array.isArray(groups) || groups.length === 0) {
+      groupListEl.innerHTML = "<div>속한 그룹이 없습니다.</div>";
+      return;
+    }
+
+    groupListEl.innerHTML = groups.map((group, idx) => `
+      <div class="group-item">
+        <span>${group.name}</span>
+        <button onclick="showGroupSchedule('${group.id}')">그룹 시간표 보기</button>
+      </div>
+    `).join("");
+  } catch (e) {
+    groupListEl.innerHTML = "<div>그룹 목록을 불러올 수 없습니다.</div>";
+  }
+}
+
+// 그룹 뷰 진입 시 그룹 목록 렌더링
+async function showView(viewName) {
+  // 모든 뷰 숨기기
+  document.querySelectorAll(".view").forEach((view) => {
+    view.classList.add("hidden")
+  })
+
+  // 네비게이션 버튼 상태 업데이트
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    if (btn.dataset.view === viewName) {
+      btn.classList.add("active")
+    } else {
+      btn.classList.remove("active")
+    }
+  })
+
+  // 선택된 뷰 표시
+  document.getElementById(`${viewName}-view`).classList.remove("hidden")
+
+  currentView = viewName
+
+  // 뷰별 데이터 로드
+  switch (viewName) {
+    case "individual":
+      renderIndividualSchedule()
+      break
+    case "group":
+      await renderGroupList();
+      // 그룹 시간표는 토글 버튼 클릭 시만 렌더링
+      break
+    case "review":
+      renderReviews()
+      populateCourseSelect(); // 추가: 강의평가 뷰일 때 과목 목록 채우기
+      setupRatingStars(); // 별점 설정
+      break
+  }
+
+  if (viewName === "individual") {
+    renderMyScheduleList();
+  }
+}
+
+function renderGroup(group) {
   const groupList = document.getElementById("group-list")
-  groupList.innerHTML = `
-    <div class="group-item">
-      <span>스터디 그룹 1</span>
-      <button onclick="toggleGroup(1)">토글</button>
-    </div>
-    <div class="group-item">
-      <span>스터디 그룹 2</span>
-      <button onclick="toggleGroup(2)">토글</button>
+  const div = document.createElement("div")
+  div.classList.add("group-item")
+
+  div.innerHTML = `
+    <strong>${group.name}</strong>
+    <button onclick="renderGroupSchedule()">시간표 보기</button>
+  `
+  groupList.appendChild(div)
+}
+function renderGroup(group) {
+  const groupList = document.getElementById("group-list")
+  const div = document.createElement("div")
+  div.classList.add("group-item")
+
+  div.innerHTML = `
+    <strong>${group.name}</strong>
+    <button onclick="toggleGroup('${group.id || group.name}')">시간표 보기</button>
+  `
+  groupList.appendChild(div)
+}
+async function renderTodo() {
+  const todo = document.getElementById("group-todo")
+  const res = await fetch("/api/todo")
+  const data = await res.json()
+
+  todo.innerHTML = `
+    <div class="todo-item">
+      <h3>TODO</h3>
+      <ul>
+        ${data.map(t => `<li>${t}</li>`).join("")}
+      </ul>
     </div>
   `
 }
-
 function renderScheduleInGrid(grid) {
   grid.innerHTML = ""
 
@@ -598,7 +798,6 @@ function renderScheduleInGrid(grid) {
       const slot = document.createElement("div")
       slot.className = "schedule-slot"
 
-      // sampleSchedule -> scheduleData
       const classItem = scheduleData.find(
         (item) => item.day === day && item.startTime <= hour && hour < item.startTime + item.duration,
       )
@@ -637,7 +836,6 @@ function renderTodayClasses() {
     )
     .join("")
 }
-
 function showClassDetails(classItem) {
   const detailsContainer = document.getElementById("course-details")
   if (detailsContainer) {
@@ -790,3 +988,4 @@ async function populateCourseSelect() {
 }
 
 window.showView = showView;
+window.showGroupSchedule = renderGroupSchedule;window.showGroupSchedule = renderGroupSchedule;

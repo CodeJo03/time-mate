@@ -244,6 +244,26 @@
             <!-- 그룹 스터디 뷰 -->
             <div id="group-view" class="view hidden">
                 <div class="group-layout">
+                    <div class="ranking" id="group-ranking">
+                        <div class="rank-item">
+                            <h3>현재 랭킹</h3>
+                            <span>1. 김학생 </span>
+                            <span>(89%) </span>
+                        </div>
+                            <div class="rank-item">
+                            <span>2. 이학생</span>
+                            <span>(82%) </span>
+                        </div>
+                    </div>
+                    <div class="todo" id="group-todo">
+                        <div class="todo-item">
+                            <h3>TODO</h3>
+                            <ul>
+                                <li>TODO 1</li>
+                                <li>TODO 2</li>
+                            </ul>
+                        </div>
+                    </div>
                     <div class="schedule-section">
                         <h3>그룹 시간표</h3>
                         <div class="schedule-grid group" id="group-schedule">
@@ -255,6 +275,10 @@
                         <div class="group-list" id="group-list">
                             <!-- 그룹 목록 -->
                         </div>
+                          <!-- 입력창 -->
+                        <input type="text" id="group-name" placeholder="그룹 이름 입력">
+                        <input type="text" id="student-id" placeholder="친구 ID 입력 (쉼표로 구분)">
+                        
                         <button onclick="addGroup()" class="add-group-btn">그룹 추가</button>
                     </div>
                 </div>
