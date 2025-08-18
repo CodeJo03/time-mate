@@ -138,48 +138,6 @@ async function handleSignup(event) {
     alert("회원가입 중 오류가 발생했습니다.");
   }
 }
-
-function logout() {
-  localStorage.removeItem(TOKEN_KEY);
-  currentUser = null;
-  updateAuthButton();
-  openLoginModal();
-}
-
-function updateAuthButton() {
-  const authBtn = document.getElementById("auth-btn");
-  if (!authBtn) return;
-  const hasToken = !!localStorage.getItem(TOKEN_KEY);
-  authBtn.textContent = hasToken ? "로그아웃" : "로그인";
-}
-
-function toggleAuth() {
-  const hasToken = !!localStorage.getItem(TOKEN_KEY);
-  // 토큰 없으면 로그인버튼 있으면 로그아웃 버튼
-  if (hasToken) {
-    logout();
-    updateAuthButton();
-  } else {
-    openLoginModal();
-  }
-}
-
-/* ===== 홈 이동 ===== */
-function goHome() {
-  document.getElementById("main-dashboard")?.classList.remove("hidden");
-  hideAllAuthModals();
-  location.hash = "#dashboard";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-/* ===== 뷰 전환 ===== */
-function showDashboard() {
-  document.getElementById("login-modal")?.classList.add("hidden");
-  document.getElementById("signup-modal")?.classList.add("hidden");
-  document.getElementById("dashboard-view")?.classList.remove("hidden");
-  showView("dashboard");
-}
-
 async function showView(viewName) {
   // 모든 뷰 숨김
   document.querySelectorAll(".view").forEach((view) => view.classList.add("hidden"));
@@ -241,6 +199,47 @@ async function showView(viewName) {
   });
 }
 
+function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  currentUser = null;
+  updateAuthButton();
+  openLoginModal();
+}
+
+function updateAuthButton() {
+  const authBtn = document.getElementById("auth-btn");
+  if (!authBtn) return;
+  const hasToken = !!localStorage.getItem(TOKEN_KEY);
+  authBtn.textContent = hasToken ? "로그아웃" : "로그인";
+}
+
+function toggleAuth() {
+  const hasToken = !!localStorage.getItem(TOKEN_KEY);
+  // 토큰 없으면 로그인버튼 있으면 로그아웃 버튼
+  if (hasToken) {
+    logout();
+    updateAuthButton();
+  } else {
+    openLoginModal();
+  }
+}
+
+/* ===== 홈 이동 ===== */
+function goHome() {
+  document.getElementById("main-dashboard")?.classList.remove("hidden");
+  hideAllAuthModals();
+  location.hash = "#dashboard";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ===== 뷰 전환 ===== */
+function showDashboard() {
+  document.getElementById("login-modal")?.classList.add("hidden");
+  document.getElementById("signup-modal")?.classList.add("hidden");
+  document.getElementById("dashboard-view")?.classList.remove("hidden");
+  showView("dashboard");
+}
+
 /* ===== 캘린더 ===== */
 class TimeMateCalendar {
   constructor() {
@@ -250,7 +249,6 @@ class TimeMateCalendar {
     this.init();
   }
   init() {
-    console.log("Initializing TimeMate Calendar");
     this.renderCalendar();
     this.bindEvents();
     this.updateDDay();
@@ -282,7 +280,6 @@ class TimeMateCalendar {
     if (nextD) nextD.addEventListener("click", () => { this.changeMenuDate(1); });
   }
   renderCalendar() {
-    console.log("Rendering calendar for:", this.currentDate);
     const year = this.currentDate.getFullYear();
     const month = this.currentDate.getMonth();
     const titleEl = document.querySelector(".calendar-title");
@@ -307,7 +304,6 @@ class TimeMateCalendar {
       const day = daysInPrevMonth - i;
       const dayElement = this.createDayElement(day, "other-month");
       calendarDays.appendChild(dayElement);
-      console.log(`Prev Month Day: ${day}`);
     }
     // 이번달
     for (let day = 1; day <= daysInMonth; day++) {
@@ -500,8 +496,41 @@ async function renderIndividualSchedule() {
     grid.innerHTML = "<p>개인 시간표 데이터를 불러올 수 없습니다.</p>";
   }
 }
+const addBtn = document.getElementById("add-schedule-btn");
+const modal = document.getElementById("add-schedule-modal");
 
-// 공통 렌더링 함수(데이터를 인자로 받음)
+addBtn.addEventListener("click", () => {
+  modal.classList.remove("hidden");
+});
+
+function closeScheduleModal() {
+  modal.classList.add("hidden");
+}
+
+async function addSchedule() {
+  const subject = document.getElementById("subject-name").value;
+  const professor = document.getElementById("professor-name").value;
+  const day = document.getElementById("day").value;
+  const location = document.getElementById("location").value;
+
+  try {
+    const res = await fetch("/api/my-schedule", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: currentUser.id, subject, professor, day, location })
+    });
+    if (res.ok) {
+      closeScheduleModal();
+      renderMyScheduleList(); // 목록 갱신
+    } else {
+      const data = await res.json();
+      alert(data.message);
+    }
+  } catch (e) {
+    console.error(e);
+    alert("시간표 추가 중 오류가 발생했습니다.");
+  }
+}
 function renderScheduleInGridWithData(grid, data) {
   grid.innerHTML = "";
 
@@ -538,7 +567,6 @@ function renderScheduleInGridWithData(grid, data) {
     }
   }
 }
-
 async function renderGroupSchedule(selectedGroupId) {
   currentGroupId = selectedGroupId; 
   const grid = document.getElementById("group-schedule");
@@ -625,82 +653,16 @@ async function renderGroupList() {
     groupListEl.innerHTML = groups.map((group, idx) => `
       <div class="group-item">
         <span>${group.name}</span>
-        <button onclick="showGroupSchedule('${group.id}')">그룹 시간표 보기</button>
+        <button onclick="renderGroupSchedule('${group.id}')">그룹 시간표 보기</button>
       </div>
     `).join("");
   } catch (e) {
     groupListEl.innerHTML = "<div>그룹 목록을 불러올 수 없습니다.</div>";
   }
 }
-async function renderGroupSchedule() {
-  const grid = document.getElementById("group-schedule");
-  grid.innerHTML = "";
-
-  // 그룹 정보 받아오기 (여기서는 첫 번째 그룹 예시)
-  // 실제로는 그룹 선택 기능이 있으면 해당 그룹의 정보를 받아와야 함
-  let group;
-  try {
-    const response = await fetch(`/api/groups?user_id=${currentUser.id}`); // 그룹 목록 API 필요
-    const groups = await response.json();
-    group = groups[0]; // 첫 번째 그룹 사용 (실제 구현에서는 선택된 그룹)
-  } catch (error) {
-    grid.innerHTML = "<p>그룹 정보를 불러올 수 없습니다.</p>";
-    return;
-  }
-  if (!group || !group.members) {
-    grid.innerHTML = "<p>그룹원이 없습니다.</p>";
-    return;
-  }
-
-  // 모든 그룹원의 시간표 데이터 가져오기
-  let allSchedules = [];
-  for (const member of group.members) {
-    for (const cid of member.class_ids) {
-      try {
-        const res = await fetch(`/api/schedules`);
-        const schedules = await res.json();
-        const subject = schedules.find(s => s.id === cid);
-        if (subject) allSchedules.push({ ...subject, member: member.user_id });
-      } catch (e) {}
-    }
-  }
-
-  // 시간표 그리드 생성
-  const days = ["", "월", "화", "수", "목", "금"];
-  days.forEach((day) => {
-    const dayHeader = document.createElement("div");
-    dayHeader.className = "day-header";
-    dayHeader.textContent = day;
-    grid.appendChild(dayHeader);
-  });
-
-  for (let hour = 9; hour <= 20; hour++) {
-    const timeSlot = document.createElement("div");
-    timeSlot.className = "time-slot";
-    timeSlot.textContent = `${hour}:00`;
-    grid.appendChild(timeSlot);
-
-    for (let day = 1; day <= 5; day++) {
-      const slot = document.createElement("div");
-      slot.className = "schedule-slot";
-
-      // 해당 시간에 그룹원 중 한 명이라도 수업이 있으면 비워둠
-      const busy = allSchedules.some(
-        (item) => item.day === day && item.startTime <= hour && hour < item.startTime + item.duration
-      );
-
-      if (!busy) {
-        slot.className = "group-free-block";
-        slot.textContent = "모두 가능";
-      }
-
-      grid.appendChild(slot);
-    }
-  }
-}
 
 
-// 강의평가 관련 함수들
+// [추가] 강의평 접기/펴기
 async function renderReviews(set_see) {
   let see_all = set_see || false;
   const container = document.getElementById("reviews-container");
@@ -828,15 +790,15 @@ async function renderMyScheduleList() {
     const data = await response.json();
     const scheduleList = document.getElementById("my-schedule-list");
     if (!scheduleList) return;
-    scheduleList.innerHTML = "";
+    
+    scheduleList.innerHTML = "";  // 기존 내용 초기화
+
     if (data.subjects && data.subjects.length > 0) {
       data.subjects.forEach(name => {
         const li = document.createElement("li");
         li.textContent = name;
         scheduleList.appendChild(li);
       });
-    } else {
-      scheduleList.innerHTML = "등록된 과목이 없습니다.";
     }
   } catch (e) {
     console.error("renderMyScheduleList error:", e);
@@ -961,7 +923,6 @@ async function renderTodos(groupId) {
     todoListEl.innerHTML = "<li>TODO를 불러올 수 없습니다.</li>";
   }
 }
-
 // 친구 추가 함수
 async function addFriend() {
   const input = document.getElementById("friend-id-input");
@@ -1052,8 +1013,5 @@ async function renderFriends() {
 // 대시보드 진입/로그인/친구 추가 후 등에서 호출
 window.addFriend = addFriend;
 window.renderFriends = renderFriends;
+window.showView = showView;
 window.showGroupSchedule = renderGroupSchedule;window.showGroupSchedule = renderGroupSchedule;
-
-// showView 등에서 review처럼 friends도 렌더
-// 예시: showView("dashboard") 등에서 renderFriends() 호출
-// 또는 로그인/회원가입 성공 후에도 renderFriends() 호출

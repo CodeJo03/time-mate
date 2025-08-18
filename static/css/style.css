@@ -535,8 +535,8 @@ body {
 }
 
 .individual-layout {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
+  width: 80%;
+  margin: 0 auto;
   gap: 2rem;
 }
 
