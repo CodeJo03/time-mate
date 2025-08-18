@@ -254,6 +254,28 @@ def add_group():
         print("그룹 생성 에러:", e)
         return Response(json.dumps({'message': '서버 오류가 발생했습니다.', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
 
+@app.route('/api/groups', methods=['GET'])
+def get_groups():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return Response(json.dumps({'message': 'user_id가 필요합니다.'}, ensure_ascii=False), status=400, mimetype='application/json')
+
+    try:
+        group_list = []
+        print
+        for group in groups.find({'members.id': user_id}):
+            group_list.append({
+                'id': str(group.get('_id')),
+                'name': group.get('name'),
+                'members': group.get('members', []),
+                'createdAt': group.get('createdAt')
+            })
+        print(group_list)
+        return Response(json.dumps(group_list, ensure_ascii=False), status=200, mimetype='application/json')
+    except Exception as e:
+        print("그룹 목록 조회 에러:", e)
+        return Response(json.dumps({'message': '그룹 목록 조회 오류', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
+
 # 마이페이지 이동
 @app.route('/mypage')
 def mypage():
