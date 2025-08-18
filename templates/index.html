@@ -205,7 +205,7 @@
                             <span class="friends-count">0</span>
                         </div>
                         <div class="friends-list">
-                            <!-- 친구 목록이 여기에 표시됨 -->
+                            <!-- 친구 목록 -->
                         </div>
                         <div class="friends-add">
                             <input type="text" id="friend-id-input" placeholder="친구 ID 입력" />
@@ -219,6 +219,7 @@
                 <div class="individual-layout">
                     <div class="schedule-section">
                         <h3>개인 시간표</h3>
+                        <button onclick="addClass()" class="add-class-btn">+</button>
                         <div class="schedule-grid detailed" id="individual-schedule">
                             <div class="schedule-grid detailed" id="schedule-grid">
                             </div>
@@ -298,9 +299,8 @@
                         <div class="group-list" id="group-list">
                             <!-- 그룹 목록 -->
                         </div>
-                          <!-- 입력창 -->
-                        <input type="text" id="group-name" placeholder="그룹 이름 입력">
-                        <input type="text" id="members-ids" placeholder="친구 ID 입력 (쉼표로 구분)">
+                        <input type="text" id="group-name" placeholder="그룹 이름">
+                        <input type="text" id="members-ids" placeholder="친구 ID (쉼표로 구분)">
                         
                         <button onclick="addGroup()" class="add-group-btn">그룹 추가</button>
                     </div>
