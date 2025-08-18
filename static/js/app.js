@@ -233,6 +233,7 @@ class TimeMateCalendar {
     this.init();
   }
   init() {
+    console.log("Initializing TimeMate Calendar");
     this.renderCalendar();
     this.bindEvents();
     this.updateDDay();
@@ -264,6 +265,7 @@ class TimeMateCalendar {
     if (nextD) nextD.addEventListener("click", () => { this.changeMenuDate(1); });
   }
   renderCalendar() {
+    console.log("Rendering calendar for:", this.currentDate);
     const year = this.currentDate.getFullYear();
     const month = this.currentDate.getMonth();
     const titleEl = document.querySelector(".calendar-title");
@@ -288,6 +290,7 @@ class TimeMateCalendar {
       const day = daysInPrevMonth - i;
       const dayElement = this.createDayElement(day, "other-month");
       calendarDays.appendChild(dayElement);
+      console.log(`Prev Month Day: ${day}`);
     }
     // 이번달
     for (let day = 1; day <= daysInMonth; day++) {
@@ -786,6 +789,37 @@ async function populateCourseSelect() {
     });
   } catch (error) {
     console.error("과목 목록 불러오기 오류:", error);
+  }
+}
+
+async function submitGroup(event) {
+  event.preventDefault();
+  const form = event.target;
+  const groupName = form.group_name.value.trim();
+  const memberIds = form.member_ids.value.split(",").map(id => id.trim()).filter(Boolean);
+
+  if (!groupName || memberIds.length === 0) {
+    alert("그룹명과 멤버 아이디를 입력하세요.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/groups", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: groupName, member_ids: memberIds }),
+    });
+    const data = await response.json();
+    if (response.ok) {
+      alert("그룹이 생성되었습니다.");
+      form.reset();
+      // 필요시 그룹 목록 새로고침
+    } else {
+      alert(data.message || "그룹 생성에 실패했습니다.");
+    }
+  } catch (error) {
+    console.error("그룹 생성 오류:", error);
+    alert("그룹 생성 중 오류가 발생했습니다.");
   }
 }
 
