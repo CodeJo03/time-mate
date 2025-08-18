@@ -490,7 +490,7 @@ async function renderSchedule() {
   // 데이터가 없으면 서버에서 받아오기
   if (scheduleData.length === 0) {
     try {
-      const response = await fetch("/api/schedules")
+      const response = await fetch("/api/my-schedule")
       scheduleData = await response.json()
     } catch (error) {
       grid.innerHTML = "<p>시간표 데이터를 불러올 수 없습니다.</p>"
@@ -536,10 +536,20 @@ async function renderSchedule() {
   }
 }
 
-function renderIndividualSchedule() {
+async function renderIndividualSchedule() {
   const grid = document.getElementById("individual-schedule")
-  // 개인 시간표는 기본 시간표와 동일하게 렌더링
-  renderScheduleInGrid(grid)
+  grid.innerHTML = ""
+
+  // 내 과목만 받아오기
+  try {
+    const response = await fetch(`/api/my-schedule?user_id=${currentUser.id}`)
+    const mySchedule = await response.json()
+
+    // 개인 시간표만 렌더링
+    renderScheduleInGridWithData(grid, mySchedule)
+  } catch (error) {
+    grid.innerHTML = "<p>개인 시간표 데이터를 불러올 수 없습니다.</p>"
+  }
 }
 
 function renderGroupSchedule() {
@@ -560,7 +570,8 @@ function renderGroupSchedule() {
   `
 }
 
-function renderScheduleInGrid(grid) {
+// 공통 렌더링 함수(데이터를 인자로 받음)
+function renderScheduleInGridWithData(grid, data) {
   grid.innerHTML = ""
 
   const days = ["", "월", "화", "수", "목", "금"]
@@ -581,8 +592,7 @@ function renderScheduleInGrid(grid) {
       const slot = document.createElement("div")
       slot.className = "schedule-slot"
 
-      // sampleSchedule -> scheduleData
-      const classItem = scheduleData.find(
+      const classItem = data.find(
         (item) => item.day === day && item.startTime <= hour && hour < item.startTime + item.duration,
       )
 

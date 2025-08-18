@@ -135,9 +135,18 @@ def get_my_schedule():
         print(ids)
         if schedules.find_one({'_id': ObjectId(ids)}):
             print("success")
-            schedule_list.append(schedules.find_one({'_id': ObjectId(ids)}))
-    subject_names = [item.get('name') for item in schedule_list]
-    return Response(json.dumps({'subjects': subject_names}, ensure_ascii=False), status=200, mimetype='application/json')
+            temp = schedules.find_one({'_id': ObjectId(ids)})
+            schedule_list.append({
+                'id': str(temp.get('_id')),
+                'name': temp.get('name'),
+                'day': temp.get('day'),
+                'startTime': temp.get('startTime'),
+                'duration': temp.get('duration'),
+                'room': temp.get('room'),
+                'professor': temp.get('professor'),
+                'type': temp.get('type')
+            })
+    return Response(json.dumps(schedule_list, ensure_ascii=False), status=200, mimetype='application/json')
 
 @app.route('/api/reviews', methods=['GET'])
 def get_reviews():
