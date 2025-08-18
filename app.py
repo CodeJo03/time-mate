@@ -359,6 +359,8 @@ def get_todos():
             status=500,
             mimetype='application/json'
         )
+
+
 # 마이페이지 이동
 @app.route('/mypage')
 def mypage():
