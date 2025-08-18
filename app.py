@@ -216,6 +216,7 @@ def submit_review():
         print("리뷰 등록 에러:", e)
         return Response(json.dumps({'message': '서버 오류가 발생했습니다.', 'error': str(e)}, ensure_ascii=False), status=500, mimetype='application/json')
 
+
 @app.route('/api/groups', methods=['POST'])
 def add_group():
     try:

@@ -437,6 +437,8 @@ function showView(viewName) {
       renderIndividualSchedule()
       break
     case "group":
+      renderRanking()
+      renderTodo()
       renderGroupSchedule()
       break
     case "review":
