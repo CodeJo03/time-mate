@@ -14,7 +14,15 @@ document.addEventListener("DOMContentLoaded", () => {
   addInteractiveFeatures();
   updateAuthButton();
 
+  // 로그인 정보 복원
   const hasToken = !!localStorage.getItem(TOKEN_KEY);
+  if (hasToken) {
+    const userStr = localStorage.getItem("tm_user");
+    if (userStr) {
+      try { currentUser = JSON.parse(userStr); } catch {}
+    }
+  }
+
   if (!hasToken) {
     openLoginModal();
     return;
@@ -24,6 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 window.addEventListener("hashchange", () => {
   const hasToken = !!localStorage.getItem(TOKEN_KEY);
+  if (hasToken) {
+    const userStr = localStorage.getItem("tm_user");
+    if (userStr) {
+      try { currentUser = JSON.parse(userStr); } catch {}
+    }
+  }
   if (!hasToken) {
     openLoginModal();
     return;
@@ -95,6 +109,7 @@ async function handleLogin(event) {
 
     if (response.ok) {
       localStorage.setItem(TOKEN_KEY, "logged_in");
+      localStorage.setItem("tm_user", JSON.stringify(data.user)); // 추가
       currentUser = data.user;
       closeLoginModal();
       updateAuthButton();
@@ -201,6 +216,7 @@ async function showView(viewName) {
 
 function logout() {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem("tm_user"); // 추가
   currentUser = null;
   updateAuthButton();
   openLoginModal();
