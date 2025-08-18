@@ -874,4 +874,3 @@ async function addGroup() {
 
 window.showView = showView;
 window.showGroupSchedule = renderGroupSchedule;window.showGroupSchedule = renderGroupSchedule;
-

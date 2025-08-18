@@ -263,7 +263,6 @@ def get_groups():
 
     try:
         group_list = []
-        print
         for group in groups.find({'members.id': user_id}):
             group_list.append({
                 'id': str(group.get('_id')),
@@ -271,7 +270,6 @@ def get_groups():
                 'members': group.get('members', []),
                 'createdAt': group.get('createdAt')
             })
-        print(group_list)
         return Response(json.dumps(group_list, ensure_ascii=False), status=200, mimetype='application/json')
     except Exception as e:
         print("그룹 목록 조회 에러:", e)
