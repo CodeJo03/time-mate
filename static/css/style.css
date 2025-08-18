@@ -678,7 +678,6 @@ body {
     position: relative;
 }
 
-/* 모달 제목 */
 .todo-content h3 {
     font-size: 24px;
     font-weight: bold;
@@ -687,7 +686,6 @@ body {
     text-align: left;
 }
 
-/* 라벨 스타일링 */
 .todo-content label {
     display: block;
     margin-bottom: 20px;
@@ -696,7 +694,6 @@ body {
     font-weight: 500;
 }
 
-/* 입력 필드 스타일링 */
 .todo-content input[type="text"] {
     width: 100%;
     padding: 12px 16px;
@@ -717,7 +714,6 @@ body {
     color: #999;
 }
 
-/* 버튼 컨테이너 */
 .todo-buttons {
     display: flex;
     gap: 12px;
@@ -725,7 +721,6 @@ body {
     justify-content: flex-end;
 }
 
-/* 버튼 기본 스타일 */
 .todo-buttons button {
     padding: 12px 24px;
     border: none;
@@ -737,7 +732,6 @@ body {
     min-width: 80px;
 }
 
-/* 추가 버튼 (검은색) */
 .todo-buttons button:first-child {
     background-color: #000;
     color: white;
@@ -748,7 +742,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* 취소 버튼 (회색) */
 .todo-buttons button:last-child {
     background-color: #f5f5f5;
     color: #666;
@@ -759,7 +752,7 @@ body {
     background-color: #e5e5e5;
     transform: translateY(-1px);
 }
-/* 그룹 뷰 전체 컨테이너 */
+
 #group-view {
   padding: 20px;
   min-height: 100vh;
@@ -770,7 +763,7 @@ body {
   display: none;
 }
 
-/* 3열 레이아웃으로 변경 - 왼쪽(랭킹+투두), 가운데(스케줄), 오른쪽(그룹관리) */
+/* 왼쪽(랭킹+투두), 가운데(스케줄), 오른쪽(그룹 목록) */
 .group-layout {
   display: grid;
   grid-template-columns: 300px 1fr 280px;
@@ -843,7 +836,7 @@ body {
   border-bottom: 2px solid #f0f0f0;
 }
 
-/* 랭킹 아이템 스타일 */
+/* 랭킹 스타일 */
 .rank-item {
   display: flex;
   justify-content: space-between;
@@ -922,7 +915,6 @@ body {
   border-bottom: none;
 }
 
-/* 스케줄 그리드 스타일 */
 .schedule-grid {
   width: 100%;
   height: calc(100% - 60px);
@@ -931,7 +923,6 @@ body {
   overflow: hidden;
 }
 
-/* 그룹 관리 패널 스타일 */
 .group-list {
   flex: 1;
   margin-bottom: 16px;
@@ -1057,6 +1048,13 @@ body {
   background-color: #e5e5e5;
 }
 
+.add-class-btn {
+  border-radius: 10px;
+  width: 30px;
+  background-color:black;
+  color: #ffffff;
+  font-size: 20px;
+}
 /* 반응형 디자인 */
 @media (max-width: 1200px) {
   .group-layout {
