@@ -3,6 +3,7 @@ let currentUser = null;
 let currentView = "dashboard";
 let selectedRating = 0;
 let scheduleData = [];
+let currentGroupId = null;
 
 /* ===== 토큰 키 ===== */
 const TOKEN_KEY = "tm_token";
@@ -438,7 +439,7 @@ function showView(viewName) {
       break
     case "group":
       renderRanking()
-      renderTodo()
+      //renderTodo()
       renderGroupSchedule()
       break
     case "review":
@@ -566,6 +567,7 @@ function renderScheduleInGridWithData(grid, data) {
 }
 
 async function renderGroupSchedule(selectedGroupId) {
+  currentGroupId = selectedGroupId; 
   const grid = document.getElementById("group-schedule");
   grid.innerHTML = "";
 
@@ -629,6 +631,8 @@ async function renderGroupSchedule(selectedGroupId) {
       grid.appendChild(slot);
     }
   }
+  // 그룹 시간표 렌더링 후 TODO 목록도 같이 불러오기
+  await renderTodos(currentGroupId);
 }
 
 async function renderGroupList() {
@@ -869,6 +873,66 @@ async function addGroup() {
   } catch (error) {
     console.error("그룹 생성 오류:", error);
     alert("그룹 생성 중 오류가 발생했습니다.");
+  }
+}
+// todo 모달 열기/닫기
+function openTodoModal() {
+  document.getElementById("todo-modal").classList.remove("hidden");
+}
+
+function closeTodoModal() {
+  document.getElementById("todo-modal").classList.add("hidden");
+}
+
+// TODO 추가
+async function addTodo() {
+  const subject = document.getElementById("todo-subject").value.trim();
+  const content = document.getElementById("todo-content").value.trim();
+
+  if (!subject || !content) {
+    alert("과목과 내용을 모두 입력하세요.");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ group_id: currentGroupId, subject, content })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      renderTodos(currentGroupId);
+      closeTodoModal();
+    } else {
+      alert(data.message);
+    }
+  } catch (e) {
+    console.error(e);
+    alert("TODO 추가 중 오류가 발생했습니다.");
+  }
+}
+
+// TODO 목록 불러오기
+async function renderTodos(groupId) {
+  const todoListEl = document.querySelector("#group-todo .todo-item ul");
+  todoListEl.innerHTML = "<li>로딩 중...</li>";
+
+  try {
+    const res = await fetch(`/api/todos?group_id=${groupId}`);
+    const todos = await res.json();
+
+    if (!Array.isArray(todos) || todos.length === 0) {
+      todoListEl.innerHTML = "<li>TODO가 없습니다.</li>";
+      return;
+    }
+
+    todoListEl.innerHTML = todos
+      .map(todo => `<li>[${todo.subject}] ${todo.content}</li>`)
+      .join("");
+  } catch (e) {
+    console.error(e);
+    todoListEl.innerHTML = "<li>TODO를 불러올 수 없습니다.</li>";
   }
 }
 
