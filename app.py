@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, session, Response
+from flask import Flask, request, jsonify, render_template, session, Response
 from flask_cors import CORS
 from pymongo import MongoClient
 import datetime
@@ -361,6 +361,52 @@ def get_todos():
             status=500,
             mimetype='application/json'
         )
+
+@app.route('/api/friends', methods=['POST'])
+def add_friend():
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        friend_user_id = data.get('friend_user_id')
+        if not user_id or not friend_user_id:
+            return jsonify({'message': 'user_id와 friend_user_id가 필요합니다.'}), 400
+
+        user = users.find_one({'_id': ObjectId(user_id)})
+        friend = users.find_one({'user_id': friend_user_id})
+        if not user or not friend:
+            return jsonify({'message': '유효하지 않은 사용자입니다.'}), 404
+
+        # friends_ids 필드가 없으면 생성
+        friends_ids = user.get('friends_ids', [])
+        if friend_user_id in friends_ids:
+            return jsonify({'message': '이미 친구입니다.'}), 400
+        print(friend_user_id,user_id)
+
+        friends_ids.append(friend_user_id)
+        users.update_one({'_id': ObjectId(user_id)}, {'$set': {'friends_ids': friends_ids}})
+        return jsonify({'message': '친구가 추가되었습니다.'}), 200
+    except Exception as e:
+        return jsonify({'message': '서버 오류', 'error': str(e)}), 500
+
+@app.route('/api/friends', methods=['GET'])
+def get_friends():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'message': 'user_id가 필요합니다.'}), 400
+    user = users.find_one({'_id': ObjectId(user_id)})
+    if not user:
+        return jsonify({'message': '사용자를 찾을 수 없습니다.'}), 404
+    friends_ids = user.get('friends_ids', [])
+    friends = []
+    for fid in friends_ids:
+        f = users.find_one({'user_id': fid})
+        if f:
+            friends.append({
+                'user_id': f['user_id'],
+                'name': f['name'],
+                'class_ids': f.get('class_ids', [])
+            })
+    return jsonify({'friends': friends}), 200
 # 마이페이지 이동
 @app.route('/mypage')
 def mypage():
